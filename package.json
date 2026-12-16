@@ -1,0 +1,55 @@
+{
+  "name": "dsh-task-pet",
+  "version": "1.0.0",
+  "description": "A macOS-native, task-aware desktop pet for DeepSeek Harness: live running-task bubble, completion alert, drag animations, precise resize, and zero fling.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Lapis098",
+  "homepage": "https://github.com/Lapis098/dsh-task-pet",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Lapis098/dsh-task-pet.git"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "desktop-pet",
+    "macos",
+    "swift",
+    "appkit"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.png"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.png",
+    "resources/TaskPet.app",
+    "README.md",
+    "README.en.md",
+    "LICENSE",
+    "NOTICE.md"
+  ],
+  "scripts": {
+    "build:app": "bash app/build.sh",
+    "test": "node --test",
+    "import-pet": "python3 scripts/import-pet.py"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  }
+}

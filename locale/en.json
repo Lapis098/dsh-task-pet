@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "DSH Task Pet",
+    "description": "A task-aware macOS desktop pet for DSH: the bubble keeps showing the current task and switches to a completion message; dragging plays a running animation and stops on release with zero fling; right-click for size presets or hold Option/Command and scroll to resize. Disabling the plugin exits the pet."
+  }
+}

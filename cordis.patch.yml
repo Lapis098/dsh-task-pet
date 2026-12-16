@@ -1,0 +1,4 @@
+# DSH Task Pet: bridge DSH session activity to the native macOS pet window.
+- insert:
+    - id: task-pet
+      name: dsh-task-pet
