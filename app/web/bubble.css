@@ -46,7 +46,7 @@ body {
   bottom: 10px;
   box-sizing: border-box;
   width: 268px;
-  max-height: 140px;
+  max-height: 158px;
   padding: 9px 12px 11px;
   overflow: hidden;
   border: 1px solid var(--bubble-border);
@@ -102,6 +102,14 @@ body {
   line-height: 1.4;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
+}
+
+.bubble-meta {
+  margin-top: 5px;
+  color: var(--bubble-label);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
 }
 
 @keyframes bubble-in {

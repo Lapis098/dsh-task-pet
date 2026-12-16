@@ -11,15 +11,18 @@ import { existsSync, mkdirSync, renameSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { formatSummary, latestUserTask } from './lib/task.js'
+import { formatSummary, latestUserTaskInfo } from './lib/task.js'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const PET_EXECUTABLE = join(HERE, 'resources', 'TaskPet.app', 'Contents', 'MacOS', 'TaskPet')
 const STATE_DIR = join(process.env.DSH_HOME || join(homedir(), '.dsh'), 'data', 'task-pet')
 const STATE_FILE = join(STATE_DIR, 'state.json')
 
+/** Epoch ms when the current task started, keyed by session. */
+const activeStarts = new Map()
+
 /** Atomically publish the pet's current state for the native window. */
-function writeState(state, sessionId, title, summary) {
+function writeState(state, sessionId, title, summary, extra = {}) {
   try {
     mkdirSync(STATE_DIR, { recursive: true })
     const temporary = join(STATE_DIR, `.state-${process.pid}.tmp`)
@@ -28,6 +31,8 @@ function writeState(state, sessionId, title, summary) {
       sessionId: sessionId ? String(sessionId) : '',
       title,
       summary,
+      task: extra.task || '',
+      startedAt: extra.startedAt || 0,
       updatedAt: Date.now(),
     }))
     renameSync(temporary, STATE_FILE)
@@ -52,21 +57,30 @@ function titleOf(ctx, sessionId) {
 }
 
 /** Latest direct human prompt in the session, used as the running task. */
-function currentTask(ctx, sessionId) {
+function currentTaskInfo(ctx, sessionId) {
   try {
     const session = ctx.sessions.get(sessionId)
-    if (!session || typeof session.snapshotEvents !== 'function') return ''
-    return latestUserTask(session.snapshotEvents())
+    if (!session || typeof session.snapshotEvents !== 'function') return { task: '', startedAt: 0 }
+    return latestUserTaskInfo(session.snapshotEvents())
   } catch {
-    return ''
+    return { task: '', startedAt: 0 }
   }
 }
 
 /** Publish one start/finish edge for a top-level session. */
 function report(ctx, sessionId, running) {
   const title = titleOf(ctx, sessionId)
-  const task = currentTask(ctx, sessionId) || title
-  writeState(running ? 'running' : 'completed', sessionId, title, formatSummary(task, running))
+  const info = currentTaskInfo(ctx, sessionId)
+  const task = info.task || title
+  const now = Date.now()
+  let startedAt = info.startedAt || activeStarts.get(sessionId) || 0
+  if (running) {
+    startedAt = startedAt || now
+    activeStarts.set(sessionId, startedAt)
+  } else {
+    activeStarts.delete(sessionId)
+  }
+  writeState(running ? 'running' : 'completed', sessionId, title, formatSummary(task, running), { task, startedAt })
 }
 
 /** The native pet is a macOS window; DSH supplies the live session state. */

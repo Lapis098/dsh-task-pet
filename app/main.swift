@@ -126,7 +126,9 @@ final class PetAppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegat
     private let minimumScale: CGFloat = 0.4
     private let maximumScale: CGFloat = 1.5
     private let defaultScale: CGFloat = 0.75
-    private let bubbleWindowSize = NSSize(width: 300, height: 160)
+    private let bubbleWindowSize = NSSize(width: 300, height: 178)
+    private let historyLimit = 5
+    private var completionHistory: [[String: Any]] = []
 
     private var petWindow: PetPanel!
     private var bubbleWindow: BubblePanel!
@@ -174,6 +176,9 @@ final class PetAppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegat
     private func loadPreferences() {
         let storedScale = defaults.double(forKey: "pet.scale")
         scale = clampScale(storedScale > 0 ? CGFloat(storedScale) : defaultScale)
+        if let entries = defaults.array(forKey: "pet.history") as? [[String: Any]] {
+            completionHistory = Array(entries.prefix(historyLimit))
+        }
     }
 
     private func clampScale(_ value: CGFloat) -> CGFloat {
@@ -278,7 +283,7 @@ final class PetAppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegat
         hitView.autoresizingMask = [.width, .height]
         hitView.wantsLayer = true
         hitView.layer?.backgroundColor = NSColor.clear.cgColor
-        hitView.toolTip = "拖动移动 · ⌥/⌘ + 滚轮缩放 · 右键调整大小"
+        hitView.toolTip = "拖动移动 · ⌥/⌘ + 滚轮缩放 · 右键调整大小 / 查看完成记录"
         hitView.onDragStart = { [weak self] event in
             self?.beginDrag(event)
         }
@@ -355,20 +360,44 @@ final class PetAppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegat
         }
         guard petReady, bubbleReady else { return }
 
-        if let pack, let data = try? Data(contentsOf: pack.spriteURL) {
-            let payload: [String: Any] = [
-                "dataUrl": "data:image/png;base64,\(data.base64EncodedString())",
-                "columns": pack.columns,
-                "rows": pack.rows,
-            ]
-            if let json = jsonString(payload) {
-                petWebView.evaluateJavaScript("window.petSetSprite(\(json));", completionHandler: nil)
-            }
-        }
+        pushPackToPet()
         positionBubble()
         readAndApplyState(force: true)
         bubbleWindow.orderFrontRegardless()
         petWindow.orderFrontRegardless()
+    }
+
+    /// Hand the active pack's spritesheet and grid to the pet web view.
+    private func pushPackToPet() {
+        guard petReady, let pack, let data = try? Data(contentsOf: pack.spriteURL) else { return }
+        let payload: [String: Any] = [
+            "dataUrl": "data:image/png;base64,\(data.base64EncodedString())",
+            "columns": pack.columns,
+            "rows": pack.rows,
+        ]
+        if let json = jsonString(payload) {
+            petWebView.evaluateJavaScript("window.petSetSprite(\(json));", completionHandler: nil)
+        }
+    }
+
+    private func recordCompletion(task: String, startedAt: Double, completedAt: Double) {
+        guard completedAt > 0 else { return }
+        if completionHistory.contains(where: { ($0["completedAt"] as? NSNumber)?.doubleValue == completedAt }) {
+            return
+        }
+        let cleanTask = task.trimmingCharacters(in: .whitespacesAndNewlines)
+        let duration = startedAt > 0 && completedAt > startedAt ? completedAt - startedAt : 0
+        let entry: [String: Any] = [
+            "task": cleanTask.isEmpty ? "未命名任务" : cleanTask,
+            "startedAt": startedAt,
+            "completedAt": completedAt,
+            "durationMs": duration,
+        ]
+        completionHistory.insert(entry, at: 0)
+        if completionHistory.count > historyLimit {
+            completionHistory = Array(completionHistory.prefix(historyLimit))
+        }
+        defaults.set(completionHistory, forKey: "pet.history")
     }
 
     private func readState() -> [String: Any]? {
@@ -402,18 +431,29 @@ final class PetAppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegat
         }
 
         lastStateKey = key
+        let task = dictionary?["task"] as? String ?? ""
+        let startedAt = (dictionary?["startedAt"] as? NSNumber)?.doubleValue ?? 0
+        if state == "completed" {
+            recordCompletion(task: task.isEmpty ? (dictionary?["summary"] as? String ?? "") : task, startedAt: startedAt, completedAt: updatedAt)
+        }
         pushState(
             state: state,
             summary: dictionary?["summary"] as? String ?? "",
-            title: dictionary?["title"] as? String ?? ""
+            title: dictionary?["title"] as? String ?? "",
+            task: task,
+            startedAt: startedAt,
+            updatedAt: updatedAt
         )
     }
 
-    private func pushState(state: String, summary: String, title: String) {
+    private func pushState(state: String, summary: String, title: String, task: String, startedAt: Double, updatedAt: Double) {
         let payload: [String: Any] = [
             "state": state,
             "summary": summary,
             "title": title,
+            "task": task,
+            "startedAt": startedAt,
+            "updatedAt": updatedAt,
         ]
         guard let data = try? JSONSerialization.data(withJSONObject: payload),
               let json = String(data: data, encoding: .utf8) else {
@@ -579,7 +619,89 @@ final class PetAppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegat
         resetItem.target = self
         menu.addItem(resetItem)
 
+        menu.addItem(NSMenuItem.separator())
+        menu.addItem(historyMenuItem())
+        menu.addItem(NSMenuItem.separator())
+
+        let openPackItem = NSMenuItem(title: "打开宠物包文件夹…", action: #selector(openPackFolder(_:)), keyEquivalent: "")
+        openPackItem.target = self
+        menu.addItem(openPackItem)
+
+        let reloadItem = NSMenuItem(title: "重新载入宠物包", action: #selector(reloadPack(_:)), keyEquivalent: "")
+        reloadItem.target = self
+        menu.addItem(reloadItem)
+
         NSMenu.popUpContextMenu(menu, with: event, for: hitView)
+    }
+
+    private func formatDuration(_ milliseconds: Double) -> String {
+        let seconds = Int(max(0, milliseconds) / 1000)
+        if seconds < 60 { return "\(seconds) 秒" }
+        let minutes = seconds / 60
+        let rest = seconds % 60
+        if minutes < 60 { return "\(minutes) 分 \(rest) 秒" }
+        return "\(minutes / 60) 小时 \(minutes % 60) 分"
+    }
+
+    private func historyMenuItem() -> NSMenuItem {
+        let root = NSMenuItem(title: "最近完成", action: nil, keyEquivalent: "")
+        let submenu = NSMenu()
+        if completionHistory.isEmpty {
+            let empty = NSMenuItem(title: "还没有完成记录", action: nil, keyEquivalent: "")
+            empty.isEnabled = false
+            submenu.addItem(empty)
+            root.submenu = submenu
+            return root
+        }
+        let timeFormatter = DateFormatter()
+        timeFormatter.dateFormat = "HH:mm"
+        for entry in completionHistory {
+            let task = (entry["task"] as? String ?? "未命名任务")
+            let trimmed = task.count > 26 ? String(task.prefix(26)) + "…" : task
+            let completedAt = (entry["completedAt"] as? NSNumber)?.doubleValue ?? 0
+            let duration = (entry["durationMs"] as? NSNumber)?.doubleValue ?? 0
+            let time = timeFormatter.string(from: Date(timeIntervalSince1970: completedAt / 1000))
+            var title = "\(time)  \(trimmed)"
+            if duration > 0 { title += "  ·  \(formatDuration(duration))" }
+            let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+            item.isEnabled = false
+            submenu.addItem(item)
+        }
+        submenu.addItem(NSMenuItem.separator())
+        let clear = NSMenuItem(title: "清空记录", action: #selector(clearHistory(_:)), keyEquivalent: "")
+        clear.target = self
+        submenu.addItem(clear)
+        root.submenu = submenu
+        return root
+    }
+
+    @objc private func clearHistory(_ sender: Any?) {
+        completionHistory.removeAll()
+        defaults.removeObject(forKey: "pet.history")
+    }
+
+    @objc private func openPackFolder(_ sender: Any?) {
+        var target = stateDirectory.appendingPathComponent("pack", isDirectory: true)
+        if !FileManager.default.fileExists(atPath: target.path) {
+            target = stateDirectory
+        }
+        try? FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
+        NSWorkspace.shared.open(target)
+    }
+
+    @objc private func reloadPack(_ sender: Any?) {
+        guard let reloaded = loadPetPack() else { return }
+        pack = reloaded
+        baseWidth = reloaded.cellWidth
+        baseHeight = reloaded.cellHeight
+        let old = petWindow.frame
+        let size = petSize()
+        let origin = NSPoint(x: old.maxX - size.width, y: old.minY)
+        let frame = clampedFrame(NSRect(origin: origin, size: size), on: petWindow.screen)
+        petWindow.setFrame(frame, display: true)
+        pushPackToPet()
+        positionBubble()
+        readAndApplyState(force: true)
     }
 
     @objc private func selectScale(_ sender: NSMenuItem) {

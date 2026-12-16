@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { formatSummary, latestUserTask } from '../lib/task.js'
+import { formatSummary, latestUserTask, latestUserTaskInfo } from '../lib/task.js'
 
 test('picks the latest direct human prompt', () => {
   const events = [
@@ -32,6 +32,14 @@ test('ignores sessions without direct prompts and bounds long prompts', () => {
   assert.equal(latestUserTask(undefined), '')
   const long = { type: 'user/message', data: { source: { kind: 'user' }, content: [{ type: 'text', text: 'x'.repeat(300) }] } }
   assert.equal(latestUserTask([long]).length, 160)
+})
+
+test('task info carries the user event time for the elapsed timer', () => {
+  const events = [
+    { type: 'user/message', time: 1700000000000, data: { source: { kind: 'user' }, content: [{ type: 'text', text: '做发布页' }] } },
+  ]
+  assert.deepEqual(latestUserTaskInfo(events), { task: '做发布页', startedAt: 1700000000000 })
+  assert.deepEqual(latestUserTaskInfo([]), { task: '', startedAt: 0 })
 })
 
 test('running summary names the task', () => {
