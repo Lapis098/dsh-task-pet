@@ -7,7 +7,7 @@ on:
 
 jobs:
   build-and-test:
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
 
@@ -28,3 +28,10 @@ jobs:
 
       - name: Check the pet importer
         run: python3 -m py_compile scripts/import-pet.py
+
+      - name: Check the landing page and assets
+        run: |
+          node --check site/app.js
+          test -f site/index.html
+          test -f site/assets/sprite.png
+          test -f site/assets/demo.gif

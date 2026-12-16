@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.0 — 2026-12-17
+
+- Task timer: the running bubble shows live elapsed time; completion shows total
+  duration (`startedAt` is taken from the latest direct user prompt event).
+- Recent completions: the app records the last 5 finished tasks (time, title,
+  duration) and shows them under right-click →「最近完成」, with a clear action.
+- Context menu: open pet pack folder and reload the active pack without
+  restarting DSH.
+- Interactive landing page (`site/`, GitHub Pages) with a live web demo of the
+  bubble, timer, drag animation, sizing and completion history.
+- README and generated preview images refreshed in a clean, light style.
+- Bubble window is slightly taller (300×178) to fit the timer line.
+
 ## 1.0.0 — 2026-12-17
 
 First public release.
