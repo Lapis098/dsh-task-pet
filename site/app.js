@@ -112,10 +112,12 @@
     const bh = bubble.offsetHeight || 96
     let left = state.petX + w - bw + 26
     left = Math.min(Math.max(10, left), Math.max(10, stage.clientWidth - bw - 10))
-    let top = state.petY - bh - 10
-    if (top < 8) top = Math.max(8, state.petY + h - bh - 18)
+    let top = state.petY - bh - 8
+    const below = top < 8
+    if (below) top = Math.min(stage.clientHeight - bh - 8, state.petY + h + 6)
+    bubble.classList.toggle('below', below)
     bubble.style.left = `${left}px`
-    bubble.style.top = `${top}px`
+    bubble.style.top = `${Math.max(8, top)}px`
   }
 
   function stopTimers() {

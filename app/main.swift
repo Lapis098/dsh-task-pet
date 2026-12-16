@@ -142,6 +142,7 @@ final class PetAppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegat
     private var parentTimer: Timer?
     private var firstStateCheck = true
     private var lastStateKey = ""
+    private var bubblePlacement = ""
     private var dragStartMouse: NSPoint?
     private var dragStartOrigin: NSPoint?
     private var dragLastMouse: NSPoint?
@@ -357,6 +358,7 @@ final class PetAppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegat
             petReady = true
         } else if webView === bubbleWebView {
             bubbleReady = true
+            bubblePlacement = ""
         }
         guard petReady, bubbleReady else { return }
 
@@ -470,14 +472,28 @@ final class PetAppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegat
         let screen = petWindow.screen ?? NSScreen.main ?? NSScreen.screens.first
         let visible = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
 
-        var x = pet.maxX - bubbleSize.width + 6
-        var y = pet.maxY + 8
+        let horizontalX = pet.maxX - bubbleSize.width + 6
+        let x = min(max(horizontalX, visible.minX), max(visible.minX, visible.maxX - bubbleSize.width))
 
-        if y + bubbleSize.height > visible.maxY {
-            y = pet.minY - bubbleSize.height - 8
+        // Speech bubble above the pet by default. Only when the pet is near the
+        // top edge (inside the menu bar area) does the bubble flip below it.
+        // The bubble page anchors its content to the side facing the pet, so the
+        // gap stays tight in both placements.
+        let aboveY = pet.maxY - 2
+        let belowY = pet.minY + 2 - bubbleSize.height
+        let placement: String
+        let y: CGFloat
+        if aboveY + bubbleSize.height <= visible.maxY {
+            placement = "above"
+            y = max(aboveY, visible.minY)
+        } else {
+            placement = "below"
+            y = max(visible.minY, min(belowY, visible.maxY - bubbleSize.height))
         }
-        x = min(max(x, visible.minX), max(visible.minX, visible.maxX - bubbleSize.width))
-        y = min(max(y, visible.minY), max(visible.minY, visible.maxY - bubbleSize.height))
+        if bubblePlacement != placement, bubbleReady {
+            bubblePlacement = placement
+            bubbleWebView.evaluateJavaScript("window.petSetBubblePlacement('\(placement)');", completionHandler: nil)
+        }
         bubbleWindow.setFrameOrigin(NSPoint(x: x, y: y))
     }
 

@@ -67,6 +67,10 @@
     }
   }
 
+  window.petSetBubblePlacement = (placement) => {
+    bubble.classList.toggle('below', placement === 'below')
+  }
+
   window.petSetBubble = (payload) => {
     const value = payload || {}
     const state = value.state || 'idle'

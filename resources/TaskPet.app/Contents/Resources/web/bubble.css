@@ -48,7 +48,6 @@ body {
   width: 268px;
   max-height: 158px;
   padding: 9px 12px 11px;
-  overflow: hidden;
   border: 1px solid var(--bubble-border);
   border-radius: 16px;
   background: var(--bubble-bg);
@@ -72,6 +71,22 @@ body {
   border-bottom: 1px solid var(--bubble-border);
   background: var(--bubble-bg);
   content: "";
+  transform: rotate(45deg);
+}
+
+/* When the pet is near the top edge, the bubble flips below it. */
+.bubble.below {
+  top: 10px;
+  bottom: auto;
+}
+
+.bubble.below::after {
+  top: -7px;
+  bottom: auto;
+  border-right: 0;
+  border-bottom: 0;
+  border-left: 1px solid var(--bubble-border);
+  border-top: 1px solid var(--bubble-border);
   transform: rotate(45deg);
 }
 
