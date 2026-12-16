@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run unit tests
+        run: node --test
+
+      - name: Build the native pet app
+        run: bash app/build.sh
+
+      - name: Check the built bundle
+        run: |
+          test -x resources/TaskPet.app/Contents/MacOS/TaskPet
+          plutil -lint resources/TaskPet.app/Contents/Info.plist
+
+      - name: Check the pet importer
+        run: python3 -m py_compile scripts/import-pet.py
