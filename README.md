@@ -13,9 +13,15 @@
   <img alt="Swift + AppKit + WKWebView" src="https://img.shields.io/badge/Swift-AppKit%20%2B%20WKWebView-f05138.svg?logo=swift&logoColor=white" />
 </p>
 
+<p align="center">
+  <a href="https://lapis098.github.io/dsh-task-pet/"><b>在线试玩介绍页 →</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/Lapis098/dsh-task-pet/releases">下载 Release</a>
+</p>
+
 **DSH Task Pet** 是一个跑在 macOS 桌面上的 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 桌宠插件。
 
-它不只是会动：任务运行时气泡会一直显示你**当前在做什么**，任务完成后挥手提醒；拖动时播放对应方向的**奔跑动画**，松手即停、**零惯性**；大小和位置都能自己调，重启后还记得。自带若叶睦示例宠物包，也可以换成任何 Petdex / Codex 宠物包。
+它不只是会动：任务运行时气泡会一直显示你**当前在做什么**并计时，任务完成后挥手提醒；拖动时播放对应方向的**奔跑动画**，松手即停、**零惯性**；大小和位置都能自己调，最近完成也会记下来。自带若叶睦示例宠物包，也可以换成任何 Petdex / Codex 宠物包。
 
 ![演示：任务气泡、拖动奔跑动画、完成挥手](assets/demo.gif)
 
@@ -24,6 +30,8 @@
 | | 你得到什么 |
 |---|---|
 | **当前任务气泡** | 任务运行中持续显示最新一条任务提示；结束后切换为「这一轮结束啦！」，10 秒后收起。气泡是独立点击穿透窗口，不挡鼠标。 |
+| **任务计时** | 运行中的气泡实时显示「已用时」，完成时显示总用时；长任务不用切回窗口看进度。 |
+| **最近完成记录** | 自动记下最近 5 个完成任务的时间、标题和用时，右键菜单 →「最近完成」随时查看，也可以一键清空。 |
 | **拖动有动画，松手就停** | 左右拖动播放 `run-left` / `run-right` 帧，上下拖动播放活动帧；松开鼠标立即恢复。没有速度、没有惯性、不会被甩飞。 |
 | **大小随手调** | 右键选择 50%–150%，或按住 `⌥` / `⌘` 滚动（触控板双指也可）在 40%–150% 连续缩放；位置和大小自动保存。 |
 | **小热区** | 窗口只覆盖精灵实际内容并每边多留 2 px，默认 75% 时约 **117×152 pt**；点空白处不会抓到宠物。 |
@@ -72,10 +80,10 @@ dsh plugin --profile desktop remove dsh-task-pet
 | 操作 | 效果 |
 |---|---|
 | 左键按住拖动 | 移动宠物；左右拖动播放对应方向的奔跑动画，松开即停，无惯性 |
-| 右键单击宠物 | 大小（50/60/75/100/125/150%）与「重置位置和大小」 |
+| 右键单击宠物 | 大小（50/60/75/100/125/150%）、最近完成、打开宠物包文件夹、重新载入宠物包、重置位置和大小 |
 | `⌥` 或 `⌘` + 滚轮 / 双指滑动 | 40%–150% 连续缩放，右下角为锚点 |
-| 任务运行中 | 气泡持续显示当前任务提示（最多 3 行，超出省略） |
-| 任务完成 | 挥手 + 「这一轮结束啦！」提示，10 秒后隐藏 |
+| 任务运行中 | 气泡持续显示当前任务提示 + 已用时（最多 3 行，超出省略） |
+| 任务完成 | 挥手 + 「这一轮结束啦！」 + 用时，10 秒后隐藏 |
 | 点击气泡或宠物外的区域 | 不会抢焦点、不会挡住下面的窗口 |
 
 位置和大小保存在 `local.dsh.task-pet` 的偏好设置里；换显示器或分辨率时会自动夹回可见区域。
@@ -96,21 +104,22 @@ python3 scripts/import-pet.py anon
 python3 scripts/import-pet.py ~/.codex/pets/mutsumi-2
 ```
 
-导入后会写到 `~/.dsh/data/task-pet/pack/`，优先级高于自带包。重启宠物（切换一次插件开关或重开 DSH）即可看到。用 `--name "新名字"` 可以改显示名。
+导入后会写到 `~/.dsh/data/task-pet/pack/`，优先级高于自带包。导入后可以右键宠物 →「重新载入宠物包」立即生效，不用重启；下次启动也会自动加载。用 `--name "新名字"` 可以改显示名。
 
 更多格式说明（8×9 / 8×11 图集、裁剪规则、元数据字段）见 [docs/pet-packs.md](docs/pet-packs.md)。
 
 ## 和同类项目的关系
 
-做这个项目之前，我们认真看了社区里已有的 DSH 桌宠。它们各有取舍；DSH Task Pet 专注在 **macOS 原生窗口 + 任务文本气泡 + 拖拽手感** 这一条线上，不去做多宠、市集和大设置页。
+做这个项目之前，我们认真看了社区里已有的 DSH 桌宠。它们各有取舍；DSH Task Pet 专注在 **macOS 原生窗口 + 任务文本气泡 + 任务计时/完成记录 + 拖拽手感** 这一条线上，不去做多宠、市集和大设置页。
 
 | | **DSH Task Pet** | [ysyyhhh/dsh-pet](https://github.com/ysyyhhh/dsh-pet) | [sereinmono/dsh-desktop-pet](https://github.com/sereinmono/dsh-desktop-pet) | [NattoCB/dsh-plugin-petdex-market](https://github.com/NattoCB/dsh-plugin-petdex-market) |
 |---|---|---|---|---|
 | 平台 | **macOS** | Windows / Linux（macOS 未实现） | Windows / Linux（macOS 渲染层待打包） | macOS |
 | 窗口 | **Swift + AppKit 原生双面板** | 原生 Win32 / X11 窗口 | Neutralino 透明层 | Swift + AppKit 原生 |
-| 运行中显示当前任务 | **✅ 持续显示任务文本** | ❌ 状态动画为主 | ❌ 状态动画为主 | ❌ 完成时显示助手回复 |
+| 运行中显示当前任务 | **✅ 持续显示任务文本 + 计时** | ❌ 状态动画为主 | ❌ 状态动画为主 | ❌ 完成时显示助手回复 |
 | 拖动动画 | **✅ 左右奔跑 / 上下活动，松手即停** | ❌ 只移动窗口 | ❌ 只移动窗口 | ❌ 拖后冻结 3 秒 |
 | 甩动惯性 | **无** | 无 | 无 | 无（自动行走） |
+| 任务计时 / 完成记录 | **✅ 运行中计时 + 最近 5 条** | ❌ | ❌ | ❌ |
 | 大小调整 | **右键预设 + 滚轮连续 40%–150%** | 设置页 | 设置页 | 设置页 0.4–2.5× |
 | 设置页 / 多宠 / 市集 | ❌ 专注单宠、轻量 | ✅ 设置页、多宠 | ✅ 设置页 | ✅ 市集、自动行走 |
 | 导入 Petdex 包 | ✅ 导入脚本 | ✅ 界面导入 | ✅ | ✅ 市集 |
@@ -150,6 +159,10 @@ node --test
 mkdir -p /tmp/task-pet-dev
 printf '%s' '{"state":"running","summary":"正在处理「测试任务」","updatedAt":0}' > /tmp/task-pet-dev/state.json
 TASK_PET_STATE=/tmp/task-pet-dev/state.json resources/TaskPet.app/Contents/MacOS/TaskPet
+
+# 4. 本地预览介绍页
+python3 -m http.server 8137 --directory site
+# 打开 http://127.0.0.1:8137/
 ```
 
 项目结构：
@@ -168,6 +181,7 @@ dsh-task-pet/
 ├── scripts/
 │   ├── import-pet.py       # Petdex / Codex 宠物包导入
 │   └── make_assets.py      # 生成 README 横幅、动图和截图
+├── site/                   # 在线试玩介绍页（GitHub Pages）
 ├── resources/TaskPet.app   # 构建好的原生应用（随仓库提交）
 ├── docs/                   # 架构、宠物包格式、故障排查
 ├── tests/                  # node:test 单元测试
@@ -179,6 +193,8 @@ dsh-task-pet/
 - **仅 macOS**：原生窗口使用 AppKit / WKWebView；Windows 和 Linux 上插件会加载，但不会出现宠物窗口。
 - **单宠物**：同时只展示一只；需要多只可以看上面的同类项目。
 - **任务提示最多显示 3 行**：超长任务会被省略；气泡内容来自最新一条直接用户提示。
+- **完成记录保存在本机**：最多最近 5 条，存在 `local.dsh.task-pet` 偏好里；清空后不可恢复。
+- **计时以任务开始为起点**：起点取最新一条用户提示的时间；如果插件在任务中途才启动，会从提示时间补算。
 - **子代理不触发**：只有顶层会话的状态变化会显示。
 - **不是聊天窗口**：宠物只负责显示任务状态和完成提醒，不提供对话或历史记录。
 - **骨架式的设置**：大小/位置通过右键和滚轮调整，没有单独的设置页。
@@ -188,11 +204,11 @@ dsh-task-pet/
 
 这些是可能的下一步，不代表已承诺：
 
-- [ ] 任务计时 / 已用时显示
-- [ ] 完成记录（最近 N 个任务）
 - [ ] 可配置的提示音 / 静音
-- [ ] 更多宠物包导入方式（拖拽 zip 到宠物上）
+- [ ] 把 zip 拖到宠物上直接导入
 - [ ] 可选的菜单栏图标与启动项
+- [ ] 多任务提示（同时运行多个顶层会话时）
+- [ ] 完成记录的导出 / 统计
 
 有想法欢迎开 [Issue](https://github.com/Lapis098/dsh-task-pet/issues)；也可以直接看 [CONTRIBUTING.md](CONTRIBUTING.md)。
 

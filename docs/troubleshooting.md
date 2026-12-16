@@ -46,13 +46,22 @@ DSH Task Pet intentionally has **no momentum**: the window follows
 window manager or accessibility tool is likely moving it. Check that no second
 `TaskPet` process is running.
 
+## Timer / history looks wrong
+
+- The timer starts from the latest direct user prompt event. If the plugin was
+  enabled mid-task, elapsed time is backfilled from that prompt's timestamp.
+- Only completions observed while the app is running are added to「最近完成」.
+  The list is capped at 5 and lives under `local.dsh.task-pet` (`pet.history`).
+- To reset it: right-click → 最近完成 → 清空记录, or
+  `defaults delete local.dsh.task-pet pet.history`.
+
 ## Changing the pet
 
 ```sh
 python3 scripts/import-pet.py <slug | folder | zip>
 ```
 
-then toggle the plugin off/on (or reopen DSH). See [pet-packs.md](pet-packs.md).
+then right-click the pet →「重新载入宠物包」(or reopen DSH). See [pet-packs.md](pet-packs.md).
 
 ## macOS permissions
 

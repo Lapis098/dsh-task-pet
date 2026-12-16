@@ -13,9 +13,15 @@
   <img alt="Swift + AppKit + WKWebView" src="https://img.shields.io/badge/Swift-AppKit%20%2B%20WKWebView-f05138.svg?logo=swift&logoColor=white" />
 </p>
 
+<p align="center">
+  <a href="https://lapis098.github.io/dsh-task-pet/"><b>Try the interactive demo →</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/Lapis098/dsh-task-pet/releases">Download a release</a>
+</p>
+
 **DSH Task Pet** is a macOS desktop pet plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness).
 
-It does more than animate: while a task is running, its bubble keeps showing **what you are working on**; when the task ends, the pet waves and shows a completion message. Dragging plays a **run animation** in the drag direction and stops the moment you let go — **no momentum, no fling**. Size and position are easy to change and are remembered across launches. A Wakaba Mutsumi demo pack is included, and any Petdex / Codex pack can be imported instead.
+It does more than animate: while a task is running, its bubble keeps showing **what you are working on** and its elapsed time; when the task ends, the pet waves and shows a completion message. Dragging plays a **run animation** in the drag direction and stops the moment you let go — **no momentum, no fling**. Size and position are easy to change, and recent completions are remembered. A Wakaba Mutsumi demo pack is included, and any Petdex / Codex pack can be imported instead.
 
 ![Demo: live task bubble, drag animation, completion wave](assets/demo.gif)
 
@@ -24,6 +30,8 @@ It does more than animate: while a task is running, its bubble keeps showing **w
 | | What you get |
 |---|---|
 | **Live task bubble** | While a top-level task runs, the bubble shows the latest direct prompt; when it finishes it switches to a completion line for 10 seconds. It is a separate click-through window and never blocks the desktop. |
+| **Task timer** | The running bubble shows elapsed time; completion shows total duration. No need to switch back to the window for long tasks. |
+| **Recent completions** | Keeps the last 5 finished tasks with time, title and duration. Right-click → **Recent completions** to view, or clear them. |
 | **Drag animation, no fling** | Left/right drags play `run-left` / `run-right` frames; vertical drags play the active frames. Release stops instantly. No velocity, no inertia, no throwing. |
 | **Easy sizing** | Right-click for 50–150% presets, or hold `⌥` / `⌘` and scroll (trackpad pinch also works) for continuous 40–150% scaling. Position and scale are saved. |
 | **Tight hit area** | The window wraps the rendered sprite plus 2 px per side — about **117×152 pt** at the default 75%. Clicking empty desktop never grabs the pet. |
@@ -72,10 +80,10 @@ Disabling the plugin also exits the pet process. Imported packs live in `~/.dsh/
 | Action | Result |
 |---|---|
 | Hold left mouse and drag | Moves the pet; left/right plays the corresponding run animation, release stops with zero momentum |
-| Right-click the pet | Size presets (50/60/75/100/125/150%) and **Reset position & size** |
+| Right-click the pet | Size presets (50/60/75/100/125/150%), recent completions, open pack folder, reload pack, reset position & size |
 | `⌥` or `⌘` + scroll / pinch | Continuous 40–150% scaling, anchored at the bottom-right |
-| Task running | Bubble keeps showing the current task (up to 3 lines, ellipsized) |
-| Task completed | Wave + completion bubble for 10 seconds |
+| Task running | Bubble keeps showing the current task + elapsed time (up to 3 lines, ellipsized) |
+| Task completed | Wave + completion bubble with duration, hidden after 10 seconds |
 | Click outside the pet or on the bubble | Does not steal focus or block the window underneath |
 
 Position and scale are stored in the `local.dsh.task-pet` defaults domain and clamped back onto the visible screen on launch.
@@ -96,7 +104,7 @@ python3 scripts/import-pet.py anon
 python3 scripts/import-pet.py ~/.codex/pets/mutsumi-2
 ```
 
-Imported packs are written to `~/.dsh/data/task-pet/pack/`, which takes priority over the bundled pack. Restart the pet (toggle the plugin or reopen DSH) to load it. Use `--name "My Pet"` to override the displayed name.
+Imported packs are written to `~/.dsh/data/task-pet/pack/`, which takes priority over the bundled pack. Right-click the pet → **Reload pet pack** to apply immediately; it also loads on the next launch. Use `--name "My Pet"` to override the displayed name.
 
 Format details (8×9 / 8×11 atlas, crop rules, metadata) are in [docs/pet-packs.md](docs/pet-packs.md).
 
@@ -108,9 +116,10 @@ Other DSH pet projects were studied first. They each make different trade-offs; 
 |---|---|---|---|---|
 | Platform | **macOS** | Windows / Linux (no macOS) | Windows / Linux (macOS pending) | macOS |
 | Window | **Native Swift + AppKit, two panels** | Native Win32 / X11 | Neutralino transparent layer | Native Swift + AppKit |
-| Live task text while running | **✅ persistent task bubble** | ❌ status animation only | ❌ status animation only | ❌ completion-time reply bubble |
+| Live task text while running | **✅ persistent task bubble + timer** | ❌ status animation only | ❌ status animation only | ❌ completion-time reply bubble |
 | Drag animation | **✅ run left/right or active frames, stops on release** | ❌ moves window only | ❌ moves window only | ❌ freezes 3 s after drag |
 | Throw momentum | **None** | None | None | None (auto-walks) |
+| Task timer / completion history | **✅ live elapsed + last 5** | ❌ | ❌ | ❌ |
 | Sizing | **Right-click presets + scroll 40–150%** | Settings page | Settings page | Settings page, 0.4–2.5× |
 | Settings / multiple pets / market | ❌ focused single pet | ✅ settings, multi-pet | ✅ settings | ✅ market, auto-walk |
 | Petdex import | ✅ importer script | ✅ in UI | ✅ | ✅ market |
@@ -150,6 +159,10 @@ node --test
 mkdir -p /tmp/task-pet-dev
 printf '%s' '{"state":"running","summary":"正在处理「测试任务」","updatedAt":0}' > /tmp/task-pet-dev/state.json
 TASK_PET_STATE=/tmp/task-pet-dev/state.json resources/TaskPet.app/Contents/MacOS/TaskPet
+
+# 4. Preview the landing page locally
+python3 -m http.server 8137 --directory site
+# open http://127.0.0.1:8137/
 ```
 
 ```text
@@ -166,6 +179,7 @@ dsh-task-pet/
 ├── scripts/
 │   ├── import-pet.py       # Petdex / Codex pack importer
 │   └── make_assets.py      # README banner, GIFs, screenshot
+├── site/                   # interactive landing page (GitHub Pages)
 ├── resources/TaskPet.app   # prebuilt app (committed)
 ├── docs/                   # architecture, packs, troubleshooting
 ├── tests/                  # node:test suite
@@ -177,6 +191,8 @@ dsh-task-pet/
 - **macOS only** — the native window uses AppKit / WKWebView. On Windows/Linux the plugin loads but no pet window appears.
 - **One pet at a time** — see the community projects above for multi-pet setups.
 - **Task text is capped** — the bubble shows up to 3 lines and uses the latest direct user prompt.
+- **Completion history is local** — the last 5 entries live in the `local.dsh.task-pet` defaults; clearing them is permanent.
+- **Timer starts at the latest prompt** — if the plugin starts mid-task, elapsed time is backfilled from that prompt's timestamp.
 - **Top-level sessions only** — subagents do not trigger the bubble.
 - **Not a chat client** — no conversation or history UI.
 - **No dedicated settings page** — size/position live in the right-click menu and scroll gesture.
@@ -186,11 +202,11 @@ dsh-task-pet/
 
 Possible next steps, not commitments:
 
-- [ ] Task timer / elapsed time
-- [ ] Recent completion history (last N tasks)
 - [ ] Optional sound or mute
 - [ ] Drag a zip onto the pet to import
 - [ ] Optional menu-bar icon / launch at login
+- [ ] Multi-task bubble for concurrent top-level sessions
+- [ ] Export or summarize completion history
 
 Open an [issue](https://github.com/Lapis098/dsh-task-pet/issues) with ideas, or see [CONTRIBUTING.md](CONTRIBUTING.md).
 

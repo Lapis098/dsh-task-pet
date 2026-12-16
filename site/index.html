@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DSH Task Pet · 会看你正在做什么的 macOS 桌宠</title>
+  <meta name="description" content="DSH Task Pet 是 DeepSeek Harness 的 macOS 桌宠：任务运行时显示当前任务和用时，完成后提醒；拖动有奔跑动画、松手即停；可调大小，并记下最近完成。" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta property="og:title" content="DSH Task Pet · 会看你正在做什么的 macOS 桌宠" />
+  <meta property="og:description" content="实时任务气泡、计时、拖动奔跑动画、零惯性、完成记录。给 DeepSeek Harness 用的 macOS 桌宠。" />
+  <meta property="og:image" content="assets/banner.png" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="assets/icon.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="#top" aria-label="DSH Task Pet 首页">
+      <img src="assets/icon.png" alt="" width="28" height="28" />
+      <span>DSH Task Pet</span>
+    </a>
+    <nav class="nav-links" aria-label="页面导航">
+      <a href="#features">功能</a>
+      <a href="#real">演示</a>
+      <a href="#compare">对比</a>
+      <a href="#install">安装</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/Lapis098/dsh-task-pet" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">DeepSeek Harness 插件 · macOS</span>
+        <h1>会看你正在做什么的<br />桌面宠物</h1>
+        <p class="lead">
+          任务运行时，气泡会显示当前任务和已用时，完成后给出提醒。
+          拖动时播放奔跑动画，松手即停，不会被甩飞。大小和位置可以调，最近完成也会记下来。
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://github.com/Lapis098/dsh-task-pet" target="_blank" rel="noreferrer">在 GitHub 查看 <span aria-hidden="true">↗</span></a>
+          <button class="btn" id="copy-install" type="button" data-copy="dsh plugin --profile desktop add github:Lapis098/dsh-task-pet">
+            <span class="btn-label">复制安装命令</span>
+          </button>
+        </div>
+        <ul class="hero-facts">
+          <li>macOS 13+</li>
+          <li>Swift + AppKit</li>
+          <li>零 npm 依赖</li>
+          <li>MIT</li>
+          <li>内置若叶睦示例包</li>
+        </ul>
+      </div>
+
+      <div class="hero-demo">
+        <div class="demo-card">
+          <div class="demo-bar">
+            <div class="demo-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <span class="demo-title">在线试玩</span>
+            <span class="demo-sub">真实桌宠的行为预览</span>
+          </div>
+
+          <div class="stage" id="stage">
+            <span class="stage-hint" id="drag-hint">按住宠物拖一下</span>
+            <div class="pet" id="pet" role="img" aria-label="若叶睦桌宠，可拖动"></div>
+            <div class="bubble" id="bubble" hidden role="status" aria-live="polite">
+              <div class="bubble-head"><i class="dot"></i><span>DeepSeek</span></div>
+              <div class="bubble-text" id="bubble-text"></div>
+              <div class="bubble-meta" id="bubble-meta"></div>
+            </div>
+          </div>
+
+          <div class="demo-controls">
+            <label class="field">
+              <span>任务内容</span>
+              <input id="task-input" type="text" maxlength="60" value="做 GitHub 发布页" autocomplete="off" />
+            </label>
+            <div class="button-row">
+              <button class="btn btn-sm btn-primary" id="start-btn" type="button">开始任务</button>
+              <button class="btn btn-sm" id="done-btn" type="button">完成任务</button>
+              <button class="btn btn-sm btn-quiet" id="reset-btn" type="button">重置</button>
+            </div>
+            <label class="field range-row">
+              <span>桌宠大小 <b id="size-label">100%</b></span>
+              <input id="size-range" type="range" min="60" max="140" step="5" value="100" />
+            </label>
+            <p class="demo-note">拖动宠物：左右拖动播放奔跑动画，松手立即停下。完成任务后，记录会出现在右侧。</p>
+          </div>
+        </div>
+
+        <aside class="history-card" aria-labelledby="history-title">
+          <div class="history-head">
+            <h2 id="history-title">最近完成</h2>
+            <button class="link-btn" id="clear-history" type="button">清空</button>
+          </div>
+          <ul class="history-list" id="history-list"></ul>
+          <p class="history-empty" id="history-empty">完成任务后，这里会出现最近 5 条记录。</p>
+          <p class="history-foot">真实桌宠里，这个列表在右键菜单 →「最近完成」。</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="section-head">
+        <span class="kicker">功能</span>
+        <h2>围绕“正在干活”设计的桌宠</h2>
+        <p>它不是又一个宠物市集。重点放在桌面上的任务陪伴：看得见进度、手感跟手、不打扰你。</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature">
+          <span class="num">01</span>
+          <h3>显示当前任务</h3>
+          <p>读取最新一条直接任务提示，运行中持续显示；结束后换成完成提醒。不是只按“忙 / 闲”猜状态。</p>
+        </article>
+        <article class="feature">
+          <span class="num">02</span>
+          <h3>任务计时</h3>
+          <p>运行中显示「已用时」，完成时显示总用时。长任务不用切回窗口看进度。</p>
+        </article>
+        <article class="feature">
+          <span class="num">03</span>
+          <h3>拖动有动画</h3>
+          <p>左右拖用奔跑帧，上下拖用活动帧；松手立刻恢复，不会漂移或甩尾。</p>
+        </article>
+        <article class="feature">
+          <span class="num">04</span>
+          <h3>没有甩动惯性</h3>
+          <p>窗口只跟随鼠标，释放即停。小热区只包住宠物本体，气泡完全点击穿透。</p>
+        </article>
+        <article class="feature">
+          <span class="num">05</span>
+          <h3>大小和位置</h3>
+          <p>右键 50%–150% 预设，或按住 Option / Command 滚轮在 40%–150% 连续缩放；重启后恢复。</p>
+        </article>
+        <article class="feature">
+          <span class="num">06</span>
+          <h3>最近完成记录</h3>
+          <p>自动记下最近 5 个任务的时间、标题和用时，在右键菜单里查看，也可以一键清空。</p>
+        </article>
+        <article class="feature">
+          <span class="num">07</span>
+          <h3>macOS 原生窗口</h3>
+          <p>Swift + AppKit + WKWebView；不抢焦点、不占 Dock，可跨桌面和全屏显示；不依赖 Electron 或 Petdex。</p>
+        </article>
+        <article class="feature">
+          <span class="num">08</span>
+          <h3>可换宠物</h3>
+          <p>自带若叶睦示例包；导入 Petdex 宠物、Codex 宠物包或 zip，就能换成你喜欢的角色。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="real">
+      <div class="section-head">
+        <span class="kicker">演示</span>
+        <h2>从开始任务到完成挥手</h2>
+        <p>下面的动图由项目里的真实精灵帧和气泡样式生成，包含任务气泡、计时、拖动奔跑和完成挥手。</p>
+      </div>
+      <div class="media-frame">
+        <img src="assets/demo.gif" alt="演示：任务运行时气泡显示当前任务与计时，拖动时桌宠播放奔跑动画，完成后挥手并显示用时" loading="lazy" width="800" height="500" />
+      </div>
+      <div class="mini-gallery">
+        <figure>
+          <img src="assets/resize.gif" alt="演示：按住 Option 或 Command 滚动滚轮，桌宠在 40% 到 150% 之间连续缩放" loading="lazy" width="720" height="460" />
+          <figcaption>Option / Command + 滚轮连续缩放</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/screenshot.png" alt="任务运行中的桌宠与任务气泡截图" loading="lazy" width="1200" height="750" />
+          <figcaption>任务运行中：气泡显示当前任务与用时</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="compare">
+      <div class="section-head">
+        <span class="kicker">对比</span>
+        <h2>和同类项目有什么不同</h2>
+        <p>社区里已经有很棒的 DSH 桌宠。我们把差异集中在实时任务文本、拖动动画与无惯性、任务计时和完成记录。</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th></th>
+              <th class="col-ours">DSH Task Pet</th>
+              <th><a href="https://github.com/ysyyhhh/dsh-pet" target="_blank" rel="noreferrer">ysyyhhh/dsh-pet</a></th>
+              <th><a href="https://github.com/sereinmono/dsh-desktop-pet" target="_blank" rel="noreferrer">sereinmono/dsh-desktop-pet</a></th>
+              <th><a href="https://github.com/NattoCB/dsh-plugin-petdex-market" target="_blank" rel="noreferrer">NattoCB/petdex-market</a></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>平台</td><td class="col-ours"><b>macOS</b></td><td>Windows / Linux</td><td>Windows / Linux</td><td>macOS</td></tr>
+            <tr><td>窗口</td><td class="col-ours"><b>Swift + AppKit 原生双面板</b></td><td>原生 Win32 / X11</td><td>Neutralino 透明层</td><td>Swift + AppKit</td></tr>
+            <tr><td>运行中任务文本</td><td class="col-ours"><b>持续显示 + 计时</b></td><td>状态动画为主</td><td>状态动画为主</td><td>完成时回复气泡</td></tr>
+            <tr><td>拖动动画</td><td class="col-ours"><b>左右奔跑 / 上下活动</b></td><td>只移动窗口</td><td>只移动窗口</td><td>拖后冻结</td></tr>
+            <tr><td>甩动惯性</td><td class="col-ours"><b>无</b></td><td>无</td><td>无</td><td>无（自动行走）</td></tr>
+            <tr><td>完成记录</td><td class="col-ours"><b>最近 5 条 + 用时</b></td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td>大小调节</td><td class="col-ours"><b>右键预设 + 滚轮 40%–150%</b></td><td>设置页</td><td>设置页</td><td>设置页 0.4–2.5×</td></tr>
+            <tr><td>设置页 / 多宠 / 市集</td><td class="col-ours">专注单宠、轻量</td><td>多宠 + 设置页</td><td>设置页</td><td>市集 + 自动行走</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="fineprint">对比信息基于各项目在 2026-12-17 的 README 与源码；项目持续更新，请以各自仓库为准。</p>
+    </section>
+
+    <section class="section install" id="install">
+      <div class="install-copy">
+        <span class="kicker">安装</span>
+        <h2>一行命令，放到桌面</h2>
+        <p>需要 macOS 13+ 和已安装的 DeepSeek Harness；命令行需要 pnpm。装好后重启 DSH，开始任务时宠物就会出现。</p>
+        <div class="code-card">
+          <code id="install-command">dsh plugin --profile desktop add github:Lapis098/dsh-task-pet</code>
+          <button class="copy-btn" id="copy-install-2" type="button" data-copy="dsh plugin --profile desktop add github:Lapis098/dsh-task-pet">复制</button>
+        </div>
+        <ol class="steps">
+          <li><b>装插件</b>：运行上面的命令，然后重启 DSH。</li>
+          <li><b>用起来</b>：开始任务，气泡显示任务和用时；右键调整大小、查看最近完成。</li>
+          <li><b>换宠物</b>：<code>python3 scripts/import-pet.py anon</code>，或导入 Petdex / Codex 宠物包。</li>
+        </ol>
+        <div class="install-links">
+          <a href="https://github.com/Lapis098/dsh-task-pet#readme" target="_blank" rel="noreferrer">完整安装与排错 <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/Lapis098/dsh-task-pet/releases" target="_blank" rel="noreferrer">下载 Release <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <div class="install-art">
+        <div class="install-card">
+          <div class="install-card-head"><span>桌面上的样子</span><span class="tag">macOS 原生</span></div>
+          <img src="assets/screenshot.png" alt="桌宠在桌面上显示任务气泡与计时" loading="lazy" width="1200" height="750" />
+          <div class="install-card-foot">默认 75%（117×152 pt）· 位置与大小自动保存 · 不抢焦点</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-brand">
+      <img src="assets/icon.png" alt="" width="24" height="24" />
+      <span>DSH Task Pet</span>
+    </div>
+    <p>为 DeepSeek Harness 做的一只小桌宠。代码 MIT；默认若叶睦同人包署名 <a href="https://petdex.dev/pets/mutsumi-2" target="_blank" rel="noreferrer">Petdex · 桜 八.</a>，不包含在 MIT 许可内，详见 <a href="https://github.com/Lapis098/dsh-task-pet/blob/main/NOTICE.md" target="_blank" rel="noreferrer">NOTICE</a>。</p>
+    <div class="footer-links">
+      <a href="https://github.com/Lapis098/dsh-task-pet" target="_blank" rel="noreferrer">GitHub</a>
+      <a href="https://github.com/Lapis098/dsh-task-pet/issues" target="_blank" rel="noreferrer">Issues</a>
+      <a href="https://github.com/Lapis098/dsh-task-pet#readme" target="_blank" rel="noreferrer">README</a>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

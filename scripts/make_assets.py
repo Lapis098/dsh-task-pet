@@ -118,7 +118,7 @@ def wrap(text: str, font: ImageFont.FreeTypeFont, max_width: int) -> list[str]:
     return lines
 
 
-def draw_bubble(img: Image.Image, x: int, y: int, width: int, text: str, *, fade: float = 1.0, body_size: int = 25) -> int:
+def draw_bubble(img: Image.Image, x: int, y: int, width: int, text: str, *, fade: float = 1.0, body_size: int = 25, meta: str = "") -> int:
     body = zh(body_size)
     title_font = en(20, bold=True)
     pad = 24
@@ -130,21 +130,24 @@ def draw_bubble(img: Image.Image, x: int, y: int, width: int, text: str, *, fade
             lines[i] = lines[i][1:]
     lines = [line for line in lines if line]
     line_h = body_size + 12
-    height = pad + 28 + 12 + line_h * len(lines) + 18
+    meta_h = 26 if meta else 0
+    height = pad + 28 + 12 + line_h * len(lines) + meta_h + 18
     layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
     radius = 22
     # soft shadow
     shadow = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    ImageDraw.Draw(shadow).rounded_rectangle((x + 2, y + 8, x + width + 2, y + height + 8), radius, fill=(0, 0, 0, 110))
+    ImageDraw.Draw(shadow).rounded_rectangle((x + 2, y + 8, x + width + 2, y + height + 8), radius, fill=(15, 23, 42, 55))
     shadow = shadow.filter(ImageFilter.GaussianBlur(12))
     img.alpha_composite(Image.blend(Image.new("RGBA", img.size, (0, 0, 0, 0)), shadow, fade))
 
-    d.rounded_rectangle((x, y, x + width, y + height), radius, fill=(27, 29, 36, 246), outline=(68, 72, 88, 255), width=2)
-    d.ellipse((x + pad, y + pad + 6, x + pad + 12, y + pad + 18), fill=(59, 130, 246, 255))
-    d.text((x + pad + 24, y + pad + 1), "DeepSeek", font=title_font, fill=(166, 173, 190, 255))
+    d.rounded_rectangle((x, y, x + width, y + height), radius, fill=(255, 255, 255, 252), outline=(229, 231, 235, 255), width=2)
+    d.ellipse((x + pad, y + pad + 6, x + pad + 12, y + pad + 18), fill=(37, 99, 235, 255))
+    d.text((x + pad + 24, y + pad + 1), "DeepSeek", font=title_font, fill=(107, 114, 128, 255))
     for i, line in enumerate(lines):
-        d.text((x + pad, y + pad + 40 + i * line_h), line, font=body, fill=(246, 247, 251, 255))
+        d.text((x + pad, y + pad + 40 + i * line_h), line, font=body, fill=(17, 24, 39, 255))
+    if meta:
+        d.text((x + pad, y + pad + 40 + line_h * len(lines) + 3), meta, font=zh(17), fill=(107, 114, 128, 255))
     layer.putalpha(Image.eval(Image.alpha_composite(Image.new("RGBA", img.size, (0, 0, 0, 0)), layer).getchannel("A"), lambda a: round(a * fade)))
     img.alpha_composite(layer)
     return height
@@ -156,7 +159,7 @@ def draw_pet(img: Image.Image, anim, ms: float, x: int, y: int, scale: float):
     shadow = Image.new("RGBA", img.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(shadow)
     w, h = frame.size
-    d.ellipse((x + w * 0.18, y + h * 0.9, x + w * 0.82, y + h * 0.99), fill=(0, 0, 0, 120))
+    d.ellipse((x + w * 0.18, y + h * 0.9, x + w * 0.82, y + h * 0.99), fill=(15, 23, 42, 48))
     shadow = shadow.filter(ImageFilter.GaussianBlur(12))
     img.alpha_composite(shadow)
     img.alpha_composite(frame, (x, y))
@@ -175,12 +178,9 @@ def draw_cursor(img: Image.Image, x: int, y: int, opacity: float = 1.0):
 
 
 def base_scene(w: int, h: int) -> Image.Image:
-    bg = vertical_gradient(w, h, (9, 14, 28), (19, 27, 46))
-    bg = add_glow(bg, (w * 0.84, h * 0.2), int(w * 0.42), (56, 189, 248), 80)
-    bg = add_glow(bg, (w * 0.16, h * 0.9), int(w * 0.42), (99, 102, 241), 75)
-    bg = bg.convert("RGBA")
-    bg.alpha_composite(dotted_grid(w, h))
-    return bg
+    # Clean, light background: readable first, decoration second.
+    bg = vertical_gradient(w, h, (248, 250, 252), (255, 255, 255))
+    return bg.convert("RGBA")
 
 
 def has_cjk(text: str) -> bool:
@@ -190,36 +190,36 @@ def has_cjk(text: str) -> bool:
 def draw_code_window(img: Image.Image, x: int, y: int, w: int, h: int, lines: list[str], title: str = "dsh-task-pet — DSH"):
     layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
-    d.rounded_rectangle((x, y, x + w, y + h), 16, fill=(15, 21, 37, 235), outline=(45, 55, 78, 255), width=2)
-    d.rounded_rectangle((x, y, x + w, y + 42), 16, fill=(21, 29, 48, 245))
-    d.rectangle((x, y + 28, x + w, y + 42), fill=(21, 29, 48, 245))
+    d.rounded_rectangle((x, y, x + w, y + h), 16, fill=(255, 255, 255, 250), outline=(229, 231, 235, 255), width=2)
+    d.rounded_rectangle((x, y, x + w, y + 42), 16, fill=(248, 250, 252, 255))
+    d.rectangle((x, y + 28, x + w, y + 42), fill=(248, 250, 252, 255))
     for i, color in enumerate([(255, 95, 86), (255, 189, 46), (39, 201, 63)]):
         d.ellipse((x + 18 + i * 20, y + 15, x + 30 + i * 20, y + 27), fill=color)
     title_font = zh(16, bold=True) if has_cjk(title) else mono(16)
-    d.text((x + 86, y + 10), title, font=title_font, fill=(148, 163, 184, 255))
+    d.text((x + 86, y + 10), title, font=title_font, fill=(107, 114, 128, 255))
     code_font = mono(17)
     for i, line in enumerate(lines):
         yy = y + 60 + i * 27
         number = f"{i + 1:>2}"
         line_font = zh(16) if has_cjk(line) else code_font
-        d.text((x + 20, yy), number, font=code_font, fill=(71, 85, 105, 255))
-        color = (203, 213, 225, 255)
+        d.text((x + 20, yy), number, font=code_font, fill=(156, 163, 175, 255))
+        color = (55, 65, 81, 255)
         if line.strip().startswith("//"):
-            color = (100, 116, 139, 255)
+            color = (148, 163, 184, 255)
         elif line.strip().startswith("+"):
-            color = (134, 239, 172, 255)
+            color = (5, 150, 105, 255)
         elif "正在处理" in line:
-            color = (147, 197, 253, 255)
+            color = (37, 99, 235, 255)
         d.text((x + 56, yy), line, font=line_font, fill=color)
     img.alpha_composite(layer)
 
 
-def tag(img: Image.Image, x: int, y: int, text: str, *, fg=(191, 219, 254), bg=(30, 41, 59), border=(59, 78, 110), pad_x=12, pad_y=6):
+def tag(img: Image.Image, x: int, y: int, text: str, *, fg=(29, 78, 216), bg=(239, 246, 255), border=(191, 219, 254), pad_x=11, pad_y=6):
     d = ImageDraw.Draw(img)
-    f = zh(18)
+    f = zh(17)
     w = round(f.getlength(text)) + pad_x * 2
     h = 34
-    d.rounded_rectangle((x, y, x + w, y + h), 17, fill=(*bg, 235), outline=(*border, 255), width=1)
+    d.rounded_rectangle((x, y, x + w, y + h), 17, fill=(*bg, 255), outline=(*border, 255), width=1)
     d.text((x + pad_x, y + pad_y - 1), text, font=f, fill=fg)
     return w
 
@@ -229,33 +229,29 @@ def make_banner():
     img = base_scene(w, h)
     d = ImageDraw.Draw(img)
     # Brand line
-    d.text((72, 64), "DeepSeek Harness", font=en(22, bold=True), fill=(125, 211, 252, 255))
-    d.text((72, 126), "DSH Task Pet", font=en(92, bold=True), fill=(248, 250, 252, 255))
-    d.text((74, 234), "会看你正在做什么的 macOS 桌宠", font=zh(40, bold=True), fill=(199, 210, 254, 255))
-    d.text((74, 300), "任务运行时气泡显示当前任务，完成后提醒；拖动播放奔跑动画，", font=zh(23), fill=(148, 163, 184, 255))
-    d.text((74, 336), "松手即停、零惯性，大小和位置都能自己调。", font=zh(23), fill=(148, 163, 184, 255))
+    d.text((72, 64), "DeepSeek Harness", font=en(22, bold=True), fill=(37, 99, 235, 255))
+    d.text((72, 126), "DSH Task Pet", font=en(92, bold=True), fill=(17, 24, 39, 255))
+    d.text((74, 234), "会看你正在做什么的 macOS 桌宠", font=zh(40, bold=True), fill=(31, 41, 55, 255))
+    d.text((74, 300), "任务运行时显示当前任务并计时，完成后提醒；拖动播放奔跑动画，", font=zh(20), fill=(75, 85, 99, 255))
+    d.text((74, 334), "松手即停、零惯性；大小可调，最近完成也会记下来。", font=zh(20), fill=(75, 85, 99, 255))
     x = 74
-    for label in ["任务气泡", "拖动动画", "零惯性", "自由缩放", "点击穿透"]:
-        x += tag(img, x, 400, label) + 10
-    d.text((74, 506), "github.com/Lapis098/dsh-task-pet", font=mono(22), fill=(125, 211, 252, 255))
-    d.text((74, 548), "macOS 13+  ·  DSH 插件  ·  Swift + AppKit  ·  MIT", font=zh(19), fill=(100, 116, 139, 255))
+    for label in ["任务气泡", "任务计时", "拖动动画", "零惯性", "自由缩放", "完成记录"]:
+        x += tag(img, x, 400, label) + 8
+    d.text((74, 506), "github.com/Lapis098/dsh-task-pet", font=mono(22), fill=(37, 99, 235, 255))
+    d.text((74, 548), "macOS 13+  ·  DSH 插件  ·  Swift + AppKit  ·  MIT", font=zh(19), fill=(107, 114, 128, 255))
 
     # Right-side showcase card
     card = (760, 64, 1216, 576)
     card_layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
     cd = ImageDraw.Draw(card_layer)
-    cd.rounded_rectangle((card[0] + 4, card[1] + 12, card[2] + 4, card[3] + 12), 36, fill=(0, 0, 0, 120))
+    cd.rounded_rectangle((card[0] + 4, card[1] + 12, card[2] + 4, card[3] + 12), 36, fill=(15, 23, 42, 45))
     cd = cd.filter(ImageFilter.GaussianBlur(18)) if False else cd
     img.alpha_composite(card_layer.filter(ImageFilter.GaussianBlur(16)))
     cd = ImageDraw.Draw(img)
-    cd.rounded_rectangle(card, 36, fill=(17, 24, 41, 225), outline=(50, 65, 92, 255), width=2)
+    cd.rounded_rectangle(card, 36, fill=(248, 250, 252, 255), outline=(229, 231, 235, 255), width=2)
     # bubble in card
-    draw_bubble(img, 800, 104, 404, "正在处理「做发布页」", body_size=22)
+    draw_bubble(img, 800, 96, 404, "正在处理「做发布页」", body_size=22, meta="已用时 00:12")
     draw_pet(img, RUNNING, 340, 918, 246, 1.62)
-    # sparkles
-    for sx, sy, r, a in [(1166, 112, 4, 200), (1192, 158, 2, 150), (872, 492, 3, 160), (1128, 510, 2, 130)]:
-        cd.ellipse((sx - r, sy - r, sx + r, sy + r), fill=(125, 211, 252, a))
-
     img.convert("RGB").save(OUT / "banner.png", optimize=True)
     print("wrote", OUT / "banner.png")
 
@@ -299,22 +295,27 @@ def render_demo_frame(t: float) -> Image.Image:
     pet_y = 168
     if bfade > 0:
         bx = max(20, min(800 - 360 - 20, pet_x + 117 - 180))
-        draw_bubble(img, bx, 34, 360, bubble, fade=bfade, body_size=23)
+        meta = ""
+        if phase in ("running", "drag"):
+            meta = f"已用时 00:{12 + int(t):02d}"
+        elif phase == "complete":
+            meta = "用时 00:15"
+        draw_bubble(img, bx, 26, 360, bubble, fade=bfade, body_size=23, meta=meta)
     draw_pet(img, anim, ms, pet_x, pet_y, 1.5)
     if cursor:
         draw_cursor(img, *cursor)
     d = ImageDraw.Draw(img)
     if phase == "drag":
-        d.rounded_rectangle((40, 438, 360, 476), 19, fill=(30, 41, 59, 235), outline=(56, 189, 248, 255), width=1)
-        d.text((58, 446), "拖动中：播放奔跑动画，松手即停", font=zh(19), fill=(191, 219, 254, 255))
+        d.rounded_rectangle((40, 438, 360, 476), 12, fill=(255, 255, 255, 255), outline=(191, 219, 254, 255), width=1)
+        d.text((58, 446), "拖动中：播放奔跑动画，松手即停", font=zh(19), fill=(29, 78, 216, 255))
     elif phase == "complete":
-        d.rounded_rectangle((40, 438, 286, 476), 19, fill=(20, 48, 40, 235), outline=(52, 211, 153, 255), width=1)
-        d.text((58, 446), "完成后：挥手 + 完成提示", font=zh(19), fill=(167, 243, 208, 255))
+        d.rounded_rectangle((40, 438, 286, 476), 12, fill=(240, 253, 244, 255), outline=(167, 243, 208, 255), width=1)
+        d.text((58, 446), "完成后：挥手 + 完成提示", font=zh(19), fill=(5, 150, 105, 255))
     else:
-        d.rounded_rectangle((40, 438, 292, 476), 19, fill=(30, 41, 59, 235), outline=(71, 85, 105, 255), width=1)
-        d.text((58, 446), "任务进行中：气泡显示当前任务", font=zh(19), fill=(203, 213, 225, 255))
+        d.rounded_rectangle((40, 438, 292, 476), 12, fill=(255, 255, 255, 255), outline=(229, 231, 235, 255), width=1)
+        d.text((58, 446), "任务进行中：气泡显示当前任务", font=zh(19), fill=(75, 85, 99, 255))
     # top-left label
-    d.text((40, 26), "DSH Task Pet · demo", font=mono(16), fill=(100, 116, 139, 255))
+    d.text((40, 26), "DSH Task Pet · demo", font=mono(16), fill=(107, 114, 128, 255))
     return img.convert("RGB")
 
 
@@ -362,12 +363,12 @@ def render_resize_frame(t: float) -> Image.Image:
     pet_h = round(CELL_H * scale)
     pet_x = 610 - pet_w
     pet_y = 472 - pet_h
-    draw_bubble(img, 392, 42, 286, "正在处理「调整桌宠大小」")
+    draw_bubble(img, 392, 36, 286, "正在处理「调整桌宠大小」", body_size=24, meta="已用时 00:12")
     draw_pet(img, RUNNING, t * 1000, pet_x, pet_y, scale)
     d = ImageDraw.Draw(img)
-    d.rounded_rectangle((36, 400, 300, 438), 19, fill=(30, 41, 59, 235), outline=(56, 189, 248, 255), width=1)
-    d.text((54, 408), f"当前大小：{round(scale * 100)}%", font=zh(19), fill=(191, 219, 254, 255))
-    d.text((508, 22), "Option/Cmd + 滚轮缩放", font=zh(16), fill=(148, 163, 184, 255))
+    d.rounded_rectangle((36, 400, 300, 438), 12, fill=(255, 255, 255, 255), outline=(229, 231, 235, 255), width=1)
+    d.text((54, 408), f"当前大小：{round(scale * 100)}%", font=zh(19), fill=(55, 65, 81, 255))
+    d.text((508, 22), "Option/Cmd + 滚轮缩放", font=zh(16), fill=(107, 114, 128, 255))
     return img.convert("RGB")
 
 
@@ -393,11 +394,11 @@ def make_screenshot():
         "",
         "+ 正在处理「做 GitHub 发布页」",
     ], "DeepSeek Harness")
-    draw_bubble(img, 662, 120, 448, "正在处理「做 GitHub 发布页」")
+    draw_bubble(img, 662, 108, 448, "正在处理「做 GitHub 发布页」", meta="已用时 00:12")
     draw_pet(img, RUNNING, 1500, 800, 338, 2.0)
     d = ImageDraw.Draw(img)
-    d.text((62, 650), "任务运行时，气泡持续显示你当前在做什么", font=zh(26), fill=(203, 213, 225, 255))
-    d.text((62, 692), "拖动播放左右奔跑动画，松手即停，不会被甩飞", font=zh(20), fill=(100, 116, 139, 255))
+    d.text((62, 650), "任务运行时，气泡持续显示你当前在做什么", font=zh(26), fill=(17, 24, 39, 255))
+    d.text((62, 692), "拖动播放左右奔跑动画，松手即停，不会被甩飞", font=zh(20), fill=(107, 114, 128, 255))
     img.convert("RGB").save(OUT / "screenshot.png", optimize=True)
     print("wrote", OUT / "screenshot.png")
 

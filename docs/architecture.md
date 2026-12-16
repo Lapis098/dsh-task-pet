@@ -20,7 +20,8 @@ flowchart LR
 - Filtered to top-level sessions: events whose `session.header.origin` is
   `subagent` are ignored.
 - On every `api-session/status` edge it writes the latest direct human prompt
-  from the session log (`latestUserTask`) and the formatted bubble copy.
+  from the session log (`latestUserTaskInfo`), its event timestamp as
+  `startedAt`, and the formatted bubble copy.
 - On plugin start it clears the state to `idle`, then seeds any session that is
   already running via `sessionController.list`.
 - It owns the native process: `spawn(TaskPet.app/Contents/MacOS/TaskPet)` with
@@ -34,13 +35,17 @@ The state file is intentionally tiny and atomic (write temp + rename):
   "state": "running",
   "sessionId": "session-…",
   "title": "…",
-  "summary": "正在处理「…」",
+  "task": "做发布页",
+  "summary": "正在处理「做发布页」",
+  "startedAt": 1797435699000,
   "updatedAt": 1797435711616
 }
 ```
 
 `state` is `running`, `completed` or `idle`. The bubble is never rendered by
-DSH; it is drawn by the native app from `summary`.
+DSH; it is drawn by the native app from `summary`. `startedAt` is the time of
+the latest direct user prompt; the app uses it for the live timer and for the
+duration shown on completion.
 
 ## Native app (`app/main.swift`)
 
@@ -50,7 +55,7 @@ activation and no dock icon (`LSUIElement`):
 | Window | Size | Mouse events |
 |---|---|---|
 | Pet panel | `cellWidth × cellHeight × scale` | interactive |
-| Bubble panel | `300 × 160` (fixed canvas, transparent) | ignored (`ignoresMouseEvents = true`) |
+| Bubble panel | `300 × 178` (fixed canvas, transparent) | ignored (`ignoresMouseEvents = true`) |
 
 Both are transparent (`isOpaque = false`, clear background, WKWebView
 `drawsBackground = false`). They join all spaces and can show over full-screen
@@ -86,8 +91,10 @@ The atlas uses the Codex/Petdex 8×9 (or 8×11) contract. Rows used by the app:
 `petSetState({ state })` chooses idle / running / waving. `petSetDrag({ direction })`
 is pushed by the native drag tracker: left → row 2, right → row 1, up/down →
 row 7. On mouse-up the drag state is cleared and the previous task state
-resumes. The bubble is separate: `running` shows the task text continuously,
-`completed` shows it for 10 seconds, `idle` hides it.
+resumes. The bubble is separate: `running` shows the task text and a live
+elapsed timer (ticked in the bubble page from `startedAt`), `completed` shows
+the completion text plus `updatedAt - startedAt` for 10 seconds, `idle` hides
+it.
 
 ### Drag: no physics, no fling
 
@@ -109,6 +116,16 @@ an animation row.
   (`pet.x`, `pet.y`, `pet.scale`) and restored on launch, clamped to the
   current screen.
 - `重置位置和大小` restores the default 75% and bottom-right position.
+
+### Completion history and pack reload
+
+When the app sees a fresh `completed` state it appends
+`{task, startedAt, completedAt, durationMs}` to `pet.history` in the
+`local.dsh.task-pet` defaults domain, capped at 5 entries (deduplicated by
+`completedAt`). The right-click menu reads this array for「最近完成」and can
+clear it. The same menu can open the user pack folder and reload
+`loadPetPack()` in place; the spritesheet is re-pushed to the pet web view and
+the window is resized if the new pack uses a different cell size.
 
 ## Why a state file?
 
