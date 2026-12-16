@@ -25,6 +25,16 @@
 
 ![演示：任务气泡、拖动奔跑动画、完成挥手](assets/demo.gif)
 
+## 为什么做
+
+平时让 AI 在后台跑任务，最难受的不是慢，而是它做完了你不知道：人还在等，或者任务早就结束、后台却像还在空转。
+
+DSH Task Pet 把“任务正在进行”和“任务已结束”变成桌面上看得见的反馈：当前任务和计时都在气泡里，完成时挥手提醒，最近 5 条完成记录也会留下。就像 ChatGPT 的桌宠一样，它陪在旁边，让你不用一直切窗口确认。
+
+一句话：**让后台任务的完成，被看见。**
+
+已有不少优秀的 DSH 桌宠项目。我们把重点放在 macOS 的原生体验上，同时把宠物包、状态文件和源码开放出来，给其他开发者留足扩展空间。
+
 ## 为什么是它
 
 | | 你得到什么 |
@@ -108,6 +118,19 @@ python3 scripts/import-pet.py ~/.codex/pets/mutsumi-2
 
 更多格式说明（8×9 / 8×11 图集、裁剪规则、元数据字段）见 [docs/pet-packs.md](docs/pet-packs.md)。
 
+## macOS 优先
+
+Mac 上的体验是这个项目最重要的差异点：尽量把原生、轻量和顺手这几件事做好。
+
+- **原生 Swift + AppKit 双面板 + WKWebView**：不是 Electron 套壳；启动快、内存省，零 npm 运行时依赖。
+- **不抢焦点、不占 Dock**：非激活窗口；气泡点击穿透；你打字、开会、切窗口，它都不打扰。
+- **多桌面 / 全屏 / 多屏**：加入所有 Spaces，全屏应用旁边也能待；换显示器或分辨率会自动夹回可见区域（避让菜单栏和 Dock）。
+- **Mac 的输入方式**：鼠标拖动、原生右键菜单、触控板双指缩放、`⌥` / `⌘` + 滚轮连续缩放。
+- **系统细节**：气泡跟随浅色 / 深色外观；靠近屏幕顶部时自动翻到宠物下方并翻转尾巴；Retina 下依然清楚。
+- **资源占用低**：一个轻量原生进程，无后台服务；关闭插件即退出。
+
+目前只实现 macOS。状态文件与宠物包协议保持可移植，未来若要支持其他平台，不需要推倒重来。
+
 ## 和同类项目的关系
 
 做这个项目之前，我们认真看了社区里已有的 DSH 桌宠。它们各有取舍；DSH Task Pet 专注在 **macOS 原生窗口 + 任务文本气泡 + 任务计时/完成记录 + 拖拽手感** 这一条线上，不去做多宠、市集和大设置页。
@@ -143,6 +166,13 @@ flowchart LR
 - `resources/TaskPet.app`：构建好的原生应用，随仓库一起提交，安装时不用编译。
 - 详细设计（窗口、状态机、为什么用文件、拖动/缩放细节）见 [docs/architecture.md](docs/architecture.md)。
 
+## 给开发者的扩展点
+
+- **宠物包**：遵循 Codex / Petdex 的 8×9（也支持 8×11）图集约定，`scripts/import-pet.py` 可直接导入 Petdex slug、文件夹或 zip。见 [docs/pet-packs.md](docs/pet-packs.md)。
+- **状态接口**：任何工具都能往 `~/.dsh/data/task-pet/state.json` 写任务状态，驱动当前任务气泡、计时和完成记录；`scripts/pet-state.py` 是一个方便的命令行入口。见 [docs/extending.md](docs/extending.md)。
+- **源码与构建**：MIT 许可；`app/main.swift`、`app/web/`、`index.js`、`lib/task.js` 都可读可改，`bash app/build.sh` 一条命令重建，`node --test` 跑测试。
+- **欢迎 PR**：保持以人为本和 macOS 优先；扩展文档在 [docs/extending.md](docs/extending.md)。
+
 ## 从源码构建
 
 ```sh
@@ -161,7 +191,7 @@ printf '%s' '{"state":"running","summary":"正在处理「测试任务」","upda
 TASK_PET_STATE=/tmp/task-pet-dev/state.json resources/TaskPet.app/Contents/MacOS/TaskPet
 
 # 4. 本地预览介绍页
-python3 -m http.server 8137 --directory site
+python3 -m http.server 8137 --directory docs
 # 打开 http://127.0.0.1:8137/
 ```
 
@@ -180,17 +210,17 @@ dsh-task-pet/
 │   └── build.sh            # 构建脚本
 ├── scripts/
 │   ├── import-pet.py       # Petdex / Codex 宠物包导入
+│   ├── pet-state.py        # 给外部工具的状态接口示例
 │   └── make_assets.py      # 生成 README 横幅、动图和截图
-├── site/                   # 在线试玩介绍页（GitHub Pages）
+├── docs/                   # 在线试玩页 + 架构、扩展、宠物包、排错
 ├── resources/TaskPet.app   # 构建好的原生应用（随仓库提交）
-├── docs/                   # 架构、宠物包格式、故障排查
 ├── tests/                  # node:test 单元测试
 └── assets/                 # README 使用的图
 ```
 
 ## 已知边界
 
-- **仅 macOS**：原生窗口使用 AppKit / WKWebView；Windows 和 Linux 上插件会加载，但不会出现宠物窗口。
+- **目前是 macOS**：原生窗口使用 AppKit / WKWebView；Windows / Linux 上插件会加载，但不会出现宠物窗口。协议保持可移植，未来可扩展。
 - **单宠物**：同时只展示一只；需要多只可以看上面的同类项目。
 - **任务提示最多显示 3 行**：超长任务会被省略；气泡内容来自最新一条直接用户提示。
 - **完成记录保存在本机**：最多最近 5 条，存在 `local.dsh.task-pet` 偏好里；清空后不可恢复。

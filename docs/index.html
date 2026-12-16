@@ -20,8 +20,9 @@
       <span>DSH Task Pet</span>
     </a>
     <nav class="nav-links" aria-label="页面导航">
+      <a href="#why">为什么做</a>
       <a href="#features">功能</a>
-      <a href="#real">演示</a>
+      <a href="#macos">macOS</a>
       <a href="#compare">对比</a>
       <a href="#install">安装</a>
     </nav>
@@ -34,8 +35,8 @@
         <span class="eyebrow">DeepSeek Harness 插件 · macOS</span>
         <h1>会看你正在做什么的<br />桌面宠物</h1>
         <p class="lead">
-          任务运行时，气泡会显示当前任务和已用时，完成后给出提醒。
-          拖动时播放奔跑动画，松手即停，不会被甩飞。大小和位置可以调，最近完成也会记下来。
+          后台任务跑完，人还在等？让桌面的它告诉你：正在做什么、已经多久、什么时候结束。
+          气泡显示当前任务并计时，完成后挥手提醒；拖动有奔跑动画、松手即停；大小可调，最近完成也会记下来。
         </p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="https://github.com/Lapis098/dsh-task-pet" target="_blank" rel="noreferrer">在 GitHub 查看 <span aria-hidden="true">↗</span></a>
@@ -97,6 +98,24 @@
           <p class="history-empty" id="history-empty">完成任务后，这里会出现最近 5 条记录。</p>
           <p class="history-foot">真实桌宠里，这个列表在右键菜单 →「最近完成」。</p>
         </aside>
+      </div>
+    </section>
+
+
+    <section class="section" id="why">
+      <div class="why-grid">
+        <div class="why-copy">
+          <span class="kicker">为什么做</span>
+          <h2>让“后台任务完成了”，被看见</h2>
+          <p>平时让 AI 在后台跑任务，最难受的不是慢，而是它做完了你不知道：人还在等，或者任务早就结束、后台却像还在空转。</p>
+          <p>DSH Task Pet 把进度和完成提示放到桌面上：正在处理什么、已经用了多久、什么时候结束。不用切窗口，不用盯日志，抬头一眼就知道。这就是我们做它的原因。</p>
+          <p class="why-quote">让后台任务的完成，被看见。</p>
+        </div>
+        <div class="why-cards" aria-label="使用前后对比">
+          <div class="why-card before"><span>没有它</span><b>任务跑完，人还在等</b><small>得切回窗口确认；完成了也没什么实感。</small></div>
+          <div class="why-arrow" aria-hidden="true">→</div>
+          <div class="why-card after"><span>有了它</span><b>桌面上一眼就知道</b><small>当前任务、已用时、完成提醒，都在眼前。</small></div>
+        </div>
       </div>
     </section>
 
@@ -171,6 +190,23 @@
       </div>
     </section>
 
+
+    <section class="section" id="macos">
+      <div class="section-head">
+        <span class="kicker">macOS 优先</span>
+        <h2>先把 Mac 这一侧做到最好</h2>
+        <p>目前只实现 macOS，全部精力都放在 Mac 上：够轻、够顺，像系统里本来就该有的一只桌宠。状态与宠物包协议保持可移植，未来也留了扩展的路。</p>
+      </div>
+      <div class="mac-grid">
+        <article class="mac-card"><h3>原生 Swift + AppKit</h3><p>不是 Electron 套壳。两个原生面板加 WKWebView，启动快、内存省，窗口行为像真正的 Mac 应用。</p></article>
+        <article class="mac-card"><h3>资源占用低</h3><p>一个轻量进程，无常驻后台服务，零 npm 运行时依赖；不用时随插件退出。</p></article>
+        <article class="mac-card"><h3>不抢焦点、不占 Dock</h3><p>非激活窗口：你打字、开会、切窗口，它都不会抢走焦点；气泡完全点击穿透。</p></article>
+        <article class="mac-card"><h3>多桌面 / 全屏都能待</h3><p>加入所有 Spaces，全屏应用旁边也能看见它；换显示器会自动夹回可见区域。</p></article>
+        <article class="mac-card"><h3>Mac 的输入方式</h3><p>鼠标拖动、原生右键菜单、触控板双指缩放、Option / Command + 滚轮连续调大小。</p></article>
+        <article class="mac-card"><h3>贴合系统细节</h3><p>气泡跟随浅色 / 深色外观；靠近屏幕顶部自动翻到宠物下方，尾巴跟着翻转；Retina 下依然清楚。</p></article>
+      </div>
+    </section>
+
     <section class="section" id="compare">
       <div class="section-head">
         <span class="kicker">对比</span>
@@ -201,6 +237,38 @@
         </table>
       </div>
       <p class="fineprint">对比信息基于各项目在 2026-12-17 的 README 与源码；项目持续更新，请以各自仓库为准。</p>
+    </section>
+
+
+    <section class="section" id="developers">
+      <div class="section-head">
+        <span class="kicker">给开发者</span>
+        <h2>留好接口，欢迎接着做</h2>
+        <p>它不只是给自己用的小工具。宠物包、状态文件和完整源码都是开放的，你可以把它接进自己的工具，或者改成你想要的桌宠。</p>
+      </div>
+      <div class="dev-grid">
+        <article class="dev-card">
+          <span class="num">01</span>
+          <h3>宠物包</h3>
+          <p>遵循 Codex / Petdex 的 8×9 图集约定，支持 8×11；一条命令导入 slug、文件夹或 zip。</p>
+          <code>python3 scripts/import-pet.py anon</code>
+          <a href="https://github.com/Lapis098/dsh-task-pet/blob/main/docs/pet-packs.md" target="_blank" rel="noreferrer">宠物包格式 →</a>
+        </article>
+        <article class="dev-card">
+          <span class="num">02</span>
+          <h3>状态接口</h3>
+          <p>任何工具都能往 state.json 写任务状态，驱动当前任务气泡、计时与完成记录；附带一个命令行小工具方便试。</p>
+          <code>python3 scripts/pet-state.py "做发布页"</code>
+          <a href="https://github.com/Lapis098/dsh-task-pet/blob/main/docs/extending.md" target="_blank" rel="noreferrer">扩展文档 →</a>
+        </article>
+        <article class="dev-card">
+          <span class="num">03</span>
+          <h3>源码与构建</h3>
+          <p>MIT 许可，Swift / Web / Node 源码、构建脚本、测试和 CI 都在仓库里；一条命令就能重新构建 app。</p>
+          <code>bash app/build.sh</code>
+          <a href="https://github.com/Lapis098/dsh-task-pet" target="_blank" rel="noreferrer">查看仓库 →</a>
+        </article>
+      </div>
     </section>
 
     <section class="section install" id="install">

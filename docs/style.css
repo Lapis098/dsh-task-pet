@@ -286,3 +286,36 @@ th.col-ours { color: var(--accent) !important; }
   .bubble { animation: none; }
   .btn, .feature { transition: none; }
 }
+
+/* ---------- why / macOS / developers ---------- */
+.why-grid { display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 42px; align-items: center; }
+.why-copy p { color: var(--muted); font-size: 15.5px; margin: 0 0 12px; }
+.why-quote { font-size: 20px !important; font-weight: 700; color: var(--text) !important; margin-top: 18px !important; letter-spacing: -0.01em; }
+.why-cards { display: flex; flex-direction: column; gap: 10px; }
+.why-card { border: 1px solid var(--line); border-radius: 12px; padding: 15px 17px; background: var(--surface); display: flex; flex-direction: column; gap: 2px; }
+.why-card span { font-size: 11px; font-weight: 650; color: var(--dim); letter-spacing: 0.04em; }
+.why-card b { font-size: 16px; }
+.why-card small { font-size: 12.5px; color: var(--muted); }
+.why-card.before { background: var(--surface-soft); }
+.why-card.after { border-color: #bfdbfe; background: var(--accent-soft); }
+.why-card.after span { color: var(--accent); }
+.why-arrow { text-align: center; color: var(--dim); font-size: 18px; line-height: 1; }
+.mac-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.mac-card { border: 1px solid var(--line); border-radius: 12px; padding: 18px 17px; background: var(--surface); }
+.mac-card h3 { margin: 0 0 6px; font-size: 15px; }
+.mac-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+.dev-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.dev-card { border: 1px solid var(--line); border-radius: 12px; padding: 18px 17px; background: var(--surface); display: flex; flex-direction: column; gap: 8px; }
+.dev-card .num { color: var(--accent); font-family: var(--mono); font-size: 11px; }
+.dev-card h3 { margin: 0; font-size: 15px; }
+.dev-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; flex: 1; }
+.dev-card code { display: block; font-size: 11.5px; background: var(--surface-soft); border: 1px solid var(--line); border-radius: 7px; padding: 7px 9px; color: #1f2937; white-space: nowrap; overflow-x: auto; }
+.dev-card a { color: var(--accent); font-size: 13px; font-weight: 550; }
+.dev-card a:hover { text-decoration: underline; }
+@media (max-width: 980px) {
+  .why-grid { grid-template-columns: 1fr; gap: 26px; }
+  .mac-grid, .dev-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .mac-grid, .dev-grid { grid-template-columns: 1fr; }
+}

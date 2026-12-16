@@ -25,6 +25,16 @@ It does more than animate: while a task is running, its bubble keeps showing **w
 
 ![Demo: live task bubble, drag animation, completion wave](assets/demo.gif)
 
+## Why this exists
+
+When an AI task runs in the background, the hard part is not waiting — it is that you cannot tell when it is done. You keep waiting, or the task finished long ago while the background feels idle.
+
+DSH Task Pet turns “a task is running” and “the task is done” into visible desktop feedback: the bubble shows the current task and elapsed time, the pet waves when it finishes, and the last five completions stay available. Like ChatGPT's desktop pet, it sits beside you so you do not have to keep switching windows to check.
+
+**Make background task completion visible.**
+
+There are already several good DSH pet projects. We focus on the native macOS experience, and keep the pet packs, state file and source open for other developers to extend.
+
 ## Why this one
 
 | | What you get |
@@ -108,6 +118,19 @@ Imported packs are written to `~/.dsh/data/task-pet/pack/`, which takes priority
 
 Format details (8×9 / 8×11 atlas, crop rules, metadata) are in [docs/pet-packs.md](docs/pet-packs.md).
 
+## macOS first
+
+The Mac experience is the main differentiator: native, lightweight and out of your way.
+
+- **Native Swift + AppKit panels + WKWebView** — not an Electron wrapper; fast to start, small in memory, zero npm runtime dependencies.
+- **No focus stealing, no Dock icon** — non-activating windows; a click-through bubble; it never interrupts typing, meetings or window switching.
+- **Spaces, full screen and multiple displays** — joins all Spaces, works beside full-screen apps, and clamps back into the visible area after display/resolution changes (menu bar and Dock aware).
+- **Mac input idioms** — mouse drag, native context menu, trackpad pinch, and `⌥` / `⌘` + scroll for continuous scaling.
+- **System details** — bubble follows light/dark appearance; flips below the pet near the top edge with its tail; crisp on Retina.
+- **Low footprint** — one lightweight native process, no background service; exits when the plugin is disabled.
+
+Only macOS is implemented today. The state and pack contracts stay portable so another platform can be added later without a rewrite.
+
 ## How it compares
 
 Other DSH pet projects were studied first. They each make different trade-offs; DSH Task Pet focuses on **native macOS windows + a live task-text bubble + drag feel**, and deliberately does not build a pet marketplace or a big settings page.
@@ -143,6 +166,13 @@ flowchart LR
 - `resources/TaskPet.app` — the prebuilt app committed to the repo, so install needs no build step.
 - Full design notes, state machine and drag/resize details: [docs/architecture.md](docs/architecture.md).
 
+## For developers
+
+- **Pet packs** — Codex / Petdex 8×9 (and 8×11) atlas contract; `scripts/import-pet.py` imports a Petdex slug, folder or zip. See [docs/pet-packs.md](docs/pet-packs.md).
+- **State bridge** — any tool can write `~/.dsh/data/task-pet/state.json` to drive the task bubble, timer and completion history. `scripts/pet-state.py` is a convenience CLI. See [docs/extending.md](docs/extending.md).
+- **Source and build** — MIT; `app/main.swift`, `app/web/`, `index.js` and `lib/task.js` are readable and editable. Rebuild with `bash app/build.sh`; test with `node --test`.
+- **Contributions welcome** — keep it human-centred and macOS-first; extension notes are in [docs/extending.md](docs/extending.md).
+
 ## Build from source
 
 ```sh
@@ -161,7 +191,7 @@ printf '%s' '{"state":"running","summary":"正在处理「测试任务」","upda
 TASK_PET_STATE=/tmp/task-pet-dev/state.json resources/TaskPet.app/Contents/MacOS/TaskPet
 
 # 4. Preview the landing page locally
-python3 -m http.server 8137 --directory site
+python3 -m http.server 8137 --directory docs
 # open http://127.0.0.1:8137/
 ```
 
@@ -179,7 +209,7 @@ dsh-task-pet/
 ├── scripts/
 │   ├── import-pet.py       # Petdex / Codex pack importer
 │   └── make_assets.py      # README banner, GIFs, screenshot
-├── site/                   # interactive landing page (GitHub Pages)
+├── docs/                   # interactive landing page (GitHub Pages)
 ├── resources/TaskPet.app   # prebuilt app (committed)
 ├── docs/                   # architecture, packs, troubleshooting
 ├── tests/                  # node:test suite
@@ -188,7 +218,7 @@ dsh-task-pet/
 
 ## Known limits
 
-- **macOS only** — the native window uses AppKit / WKWebView. On Windows/Linux the plugin loads but no pet window appears.
+- **macOS today** — the native window uses AppKit / WKWebView; Windows/Linux load the plugin but no pet window appears. The contracts stay portable for future ports.
 - **One pet at a time** — see the community projects above for multi-pet setups.
 - **Task text is capped** — the bubble shows up to 3 lines and uses the latest direct user prompt.
 - **Completion history is local** — the last 5 entries live in the `local.dsh.task-pet` defaults; clearing them is permanent.
