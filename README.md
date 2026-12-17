@@ -21,7 +21,7 @@
 
 **DSH Task Pet** 是一个跑在 macOS 桌面上的 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 桌宠插件。
 
-它不只是会动：任务运行时气泡会一直显示你**当前在做什么**并计时，任务完成后挥手提醒；拖动时播放对应方向的**奔跑动画**，松手即停、**零惯性**；大小和位置都能自己调，最近完成也会记下来。自带若叶睦示例宠物包，也可以换成任何 Petdex / Codex 宠物包。
+它不只是会动：任务运行时气泡会一直显示你**当前在做什么**并计时，任务完成后挥手提醒；拖动时播放对应方向的**奔跑动画**，松手即停、**零惯性**；大小和位置都能自己调，最近完成也会记下来。自带 DeepSeek 拟人「蓝色大肥鱼」示例宠物包，也可以换成任何 Petdex / Codex 宠物包。
 
 ![演示：任务气泡、拖动奔跑动画、完成挥手](assets/demo.gif)
 
@@ -47,7 +47,7 @@ DSH Task Pet 把“任务正在进行”和“任务已结束”变成桌面上�
 | **小热区** | 窗口只覆盖精灵实际内容并每边多留 2 px，默认 75% 时约 **117×152 pt**；点空白处不会抓到宠物。 |
 | **macOS 原生** | Swift + AppKit 两个非激活面板 + WKWebView 渲染，不抢焦点、不占 Dock、可跨桌面和全屏显示；不依赖 Electron 或 Petdex Desktop。 |
 | **跟着 DSH 走** | DSH 插件启动时拉起宠物，禁用插件就退出；只响应顶层会话，子代理不会乱弹提示。 |
-| **可换宠物** | 默认自带若叶睦示例包；`scripts/import-pet.py` 可以直接导入 Petdex slug、Codex 宠物包文件夹或 zip。 |
+| **可换宠物** | 默认自带 DeepSeek 拟人「蓝色大肥鱼」示例包；`scripts/import-pet.py` 可以直接导入 Petdex slug、Codex 宠物包文件夹或 zip。 |
 | **轻量** | 零 npm 运行时依赖；构建好的 `TaskPet.app` 随仓库发布，装插件即用（首次使用不需要编译）。 |
 
 ## 安装
@@ -100,7 +100,7 @@ dsh plugin --profile desktop remove dsh-task-pet
 
 ## 换成你的宠物
 
-仓库自带的是**若叶睦**示例包（Petdex 上的 `mutsumi-2`，作者 桜 八.）。要换别的宠物：
+仓库自带的是 **蓝色大肥鱼** 示例包（Petdex 上的 `deepseek-2`，作者 dengqingnian；DeepSeek 民间拟人二创，非官方角色）。要换别的宠物：
 
 ```sh
 python3 -m pip install pillow
@@ -111,16 +111,16 @@ python3 scripts/import-pet.py <petdex-slug | 宠物包目录 | 宠物包.zip>
 
 ```sh
 python3 scripts/import-pet.py anon
-python3 scripts/import-pet.py ~/.codex/pets/mutsumi-2
+python3 scripts/import-pet.py ~/.codex/pets/deepseek-2
 ```
 
 导入后会写到 `~/.dsh/data/task-pet/pack/`，优先级高于自带包。导入后可以右键宠物 →「重新载入宠物包」立即生效，不用重启；下次启动也会自动加载。用 `--name "新名字"` 可以改显示名。
 
 更多格式说明（8×9 / 8×11 图集、裁剪规则、元数据字段）见 [docs/pet-packs.md](docs/pet-packs.md)。
 
-## macOS 优先
+## 只做 macOS
 
-Mac 上的体验是这个项目最重要的差异点：尽量把原生、轻量和顺手这几件事做好。
+Mac 上的体验是这个项目唯一的重点：把原生、轻量和顺手这几件事做到最好。
 
 - **原生 Swift + AppKit 双面板 + WKWebView**：不是 Electron 套壳；启动快、内存省，零 npm 运行时依赖。
 - **不抢焦点、不占 Dock**：非激活窗口；气泡点击穿透；你打字、开会、切窗口，它都不打扰。
@@ -129,7 +129,7 @@ Mac 上的体验是这个项目最重要的差异点：尽量把原生、轻量�
 - **系统细节**：气泡跟随浅色 / 深色外观；靠近屏幕顶部时自动翻到宠物下方并翻转尾巴；Retina 下依然清楚。
 - **资源占用低**：一个轻量原生进程，无后台服务；关闭插件即退出。
 
-目前只实现 macOS。状态文件与宠物包协议保持可移植，未来若要支持其他平台，不需要推倒重来。
+只支持 macOS。Windows / Linux 不在计划里，所有精力都放在 Mac 上。
 
 ## 和同类项目的关系
 
@@ -206,7 +206,7 @@ dsh-task-pet/
 ├── app/
 │   ├── main.swift          # Swift + AppKit 原生窗口与拖动/缩放
 │   ├── web/                # 宠物动画、气泡页面
-│   ├── resources/pack/     # 默认宠物包（若叶睦）
+│   ├── resources/pack/     # 默认宠物包（蓝色大肥鱼）
 │   └── build.sh            # 构建脚本
 ├── scripts/
 │   ├── import-pet.py       # Petdex / Codex 宠物包导入
@@ -220,7 +220,7 @@ dsh-task-pet/
 
 ## 已知边界
 
-- **目前是 macOS**：原生窗口使用 AppKit / WKWebView；Windows / Linux 上插件会加载，但不会出现宠物窗口。协议保持可移植，未来可扩展。
+- **只支持 macOS**：原生窗口使用 AppKit / WKWebView；Windows / Linux 不在计划里。
 - **单宠物**：同时只展示一只；需要多只可以看上面的同类项目。
 - **任务提示最多显示 3 行**：超长任务会被省略；气泡内容来自最新一条直接用户提示。
 - **完成记录保存在本机**：最多最近 5 条，存在 `local.dsh.task-pet` 偏好里；清空后不可恢复。
@@ -228,7 +228,7 @@ dsh-task-pet/
 - **子代理不触发**：只有顶层会话的状态变化会显示。
 - **不是聊天窗口**：宠物只负责显示任务状态和完成提醒，不提供对话或历史记录。
 - **骨架式的设置**：大小/位置通过右键和滚轮调整，没有单独的设置页。
-- **截图里的宠物是示例包**：若叶睦同人图不随 MIT 许可发布，见下方许可说明。
+- **截图里的宠物是示例包**：蓝色大肥鱼同人图不随 MIT 许可发布，见下方许可说明。
 
 ## 路线图
 
@@ -245,7 +245,7 @@ dsh-task-pet/
 ## 许可与致谢
 
 - **代码**：MIT，见 [LICENSE](LICENSE)。
-- **默认宠物包（若叶睦）**：同人作品，**不**包含在 MIT 许可内。来源 [Petdex · mutsumi-2](https://petdex.dev/pets/mutsumi-2)，作者 **桜 八.**；版权归原作者与角色权利方所有，仅作为可替换的示例随仓库提供，保留署名。如权利方要求，会立即移除。详见 [NOTICE.md](NOTICE.md)。
+- **默认宠物包（蓝色大肥鱼）**：DeepSeek 民间拟人二创的同人作品，**非官方角色**，**不**包含在 MIT 许可内。来源 [Petdex · deepseek-2](https://petdex.dev/pets/deepseek-2)，提交者 **dengqingnian**；版权归原作者与相关权利方所有，仅作为可替换的示例随仓库提供，保留署名。如权利方要求，会立即移除。详见 [NOTICE.md](NOTICE.md)。
 - **体型格式**：遵循 Codex / Petdex 的 8×9（以及 8×11）宠物图集约定。
 - **参考与感谢**：[ysyyhhh/dsh-pet](https://github.com/ysyyhhh/dsh-pet)、[sereinmono/dsh-desktop-pet](https://github.com/sereinmono/dsh-desktop-pet)、[NattoCB/dsh-plugin-petdex-market](https://github.com/NattoCB/dsh-plugin-petdex-market)、[Petdex](https://petdex.dev/) 和 [Codex](https://github.com/openai/codex) 的桌宠格式。没有复制它们的代码；感谢它们把 DSH 桌宠这条路探出来。
 

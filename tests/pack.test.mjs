@@ -15,12 +15,13 @@ function pngSize(path) {
 test('bundled pack metadata matches the spritesheet grid', () => {
   const pack = JSON.parse(readFileSync(join(root, 'app/resources/pack/pet.json'), 'utf8'))
   assert.equal(pack.columns, 8)
-  assert.equal(pack.rows, 9)
+  assert.equal(pack.rows, 11)
   assert.ok(pack.cellWidth > 0 && pack.cellHeight > 0)
   const size = pngSize(join(root, 'app/resources/pack', pack.sprite))
   assert.equal(size.width, pack.cellWidth * pack.columns)
   assert.equal(size.height, pack.cellHeight * pack.rows)
-  assert.equal(pack.displayName, '若叶睦')
+  assert.equal(pack.displayName, '蓝色大肥鱼')
+  assert.match(pack.source, /deepseek-2/)
 })
 
 test('built app is present for one-step installs', () => {

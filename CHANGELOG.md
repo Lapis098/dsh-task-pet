@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0 — 2026-12-17
+
+- New demo character everywhere: DeepSeek fan-art "Blue Big Fat Fish" (蓝色大肥鱼,
+  Petdex `deepseek-2`, submitted by dengqingnian), replacing the previous bundled
+  pack. UI, icon, README banner/GIFs/screenshots and the landing page now use it.
+- Pet packs support both 9-row and 11-row atlases; the bundled pack is an 8×11
+  sheet with 153×202 cells.
+- Re-focused the project and all copy on macOS-only optimization.
+
 ## 1.1.0 — 2026-12-17
 
 - Task timer: the running bubble shows live elapsed time; completion shows total
@@ -28,6 +37,5 @@ First public release.
 - Small hit area covering only the rendered sprite (+2 px); click-through bubble.
 - DSH Host bridge: spawns and reaps the pet with the plugin, ignores subagent
   sessions, and seeds already-running tasks on startup.
-- Bundled Wakaba Mutsumi demo pack (credited; see NOTICE.md) plus a Petdex/Codex
-  pack importer.
+- Bundled DeepSeek fan-art "Blue Big Fat Fish" demo pack (credited; see NOTICE.md) plus a Petdex/Codex pack importer.
 - Bilingual README, demo GIFs, architecture and pack docs, tests and CI.

@@ -21,7 +21,7 @@
 
 **DSH Task Pet** is a macOS desktop pet plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness).
 
-It does more than animate: while a task is running, its bubble keeps showing **what you are working on** and its elapsed time; when the task ends, the pet waves and shows a completion message. Dragging plays a **run animation** in the drag direction and stops the moment you let go — **no momentum, no fling**. Size and position are easy to change, and recent completions are remembered. A Wakaba Mutsumi demo pack is included, and any Petdex / Codex pack can be imported instead.
+It does more than animate: while a task is running, its bubble keeps showing **what you are working on** and its elapsed time; when the task ends, the pet waves and shows a completion message. Dragging plays a **run animation** in the drag direction and stops the moment you let go — **no momentum, no fling**. Size and position are easy to change, and recent completions are remembered. A DeepSeek fan-art "Blue Big Fat Fish" demo pack is included, and any Petdex / Codex pack can be imported instead.
 
 ![Demo: live task bubble, drag animation, completion wave](assets/demo.gif)
 
@@ -47,7 +47,7 @@ There are already several good DSH pet projects. We focus on the native macOS ex
 | **Tight hit area** | The window wraps the rendered sprite plus 2 px per side — about **117×152 pt** at the default 75%. Clicking empty desktop never grabs the pet. |
 | **Native macOS** | Two non-activating AppKit panels + WKWebView: no focus stealing, no Dock icon, joins all spaces and full-screen apps. No Electron, no Petdex Desktop. |
 | **Follows DSH** | The DSH plugin starts the pet and reaps it when disabled; subagent sessions are ignored; a task already in flight at startup is picked up. |
-| **Bring your own pet** | Ships with a Mutsumi demo pack; `scripts/import-pet.py` imports a Petdex slug, a Codex pack folder, or a zip. |
+| **Bring your own pet** | Ships with a DeepSeek fan-art "Blue Big Fat Fish" demo pack; `scripts/import-pet.py` imports a Petdex slug, a Codex pack folder, or a zip. |
 | **Lightweight** | Zero npm runtime dependencies. The built `TaskPet.app` is committed, so installing needs no compiler. |
 
 ## Installation
@@ -100,7 +100,7 @@ Position and scale are stored in the `local.dsh.task-pet` defaults domain and cl
 
 ## Use another pet
 
-The bundled pet is a **Wakaba Mutsumi** fan pack (Petdex slug `mutsumi-2`, by 桜 八.). To swap it:
+The bundled pet is a **Blue Big Fat Fish** fan pack (Petdex slug `deepseek-2`, submitted by dengqingnian; a fan-made DeepSeek personification, not an official character). To swap it:
 
 ```sh
 python3 -m pip install pillow
@@ -111,16 +111,16 @@ For example:
 
 ```sh
 python3 scripts/import-pet.py anon
-python3 scripts/import-pet.py ~/.codex/pets/mutsumi-2
+python3 scripts/import-pet.py ~/.codex/pets/deepseek-2
 ```
 
 Imported packs are written to `~/.dsh/data/task-pet/pack/`, which takes priority over the bundled pack. Right-click the pet → **Reload pet pack** to apply immediately; it also loads on the next launch. Use `--name "My Pet"` to override the displayed name.
 
 Format details (8×9 / 8×11 atlas, crop rules, metadata) are in [docs/pet-packs.md](docs/pet-packs.md).
 
-## macOS first
+## macOS only
 
-The Mac experience is the main differentiator: native, lightweight and out of your way.
+The Mac experience is the single focus: native, lightweight and out of your way.
 
 - **Native Swift + AppKit panels + WKWebView** — not an Electron wrapper; fast to start, small in memory, zero npm runtime dependencies.
 - **No focus stealing, no Dock icon** — non-activating windows; a click-through bubble; it never interrupts typing, meetings or window switching.
@@ -129,7 +129,7 @@ The Mac experience is the main differentiator: native, lightweight and out of yo
 - **System details** — bubble follows light/dark appearance; flips below the pet near the top edge with its tail; crisp on Retina.
 - **Low footprint** — one lightweight native process, no background service; exits when the plugin is disabled.
 
-Only macOS is implemented today. The state and pack contracts stay portable so another platform can be added later without a rewrite.
+macOS only. Windows and Linux are not planned; every bit of effort goes into the Mac.
 
 ## How it compares
 
@@ -204,7 +204,7 @@ dsh-task-pet/
 ├── app/
 │   ├── main.swift          # native windows, drag, resize
 │   ├── web/                # pet animation and bubble pages
-│   ├── resources/pack/     # bundled pet pack (Mutsumi)
+│   ├── resources/pack/     # bundled pet pack (Blue Big Fat Fish)
 │   └── build.sh
 ├── scripts/
 │   ├── import-pet.py       # Petdex / Codex pack importer
@@ -218,7 +218,7 @@ dsh-task-pet/
 
 ## Known limits
 
-- **macOS today** — the native window uses AppKit / WKWebView; Windows/Linux load the plugin but no pet window appears. The contracts stay portable for future ports.
+- **macOS only** — the native window uses AppKit / WKWebView; Windows/Linux are not planned.
 - **One pet at a time** — see the community projects above for multi-pet setups.
 - **Task text is capped** — the bubble shows up to 3 lines and uses the latest direct user prompt.
 - **Completion history is local** — the last 5 entries live in the `local.dsh.task-pet` defaults; clearing them is permanent.
@@ -226,7 +226,7 @@ dsh-task-pet/
 - **Top-level sessions only** — subagents do not trigger the bubble.
 - **Not a chat client** — no conversation or history UI.
 - **No dedicated settings page** — size/position live in the right-click menu and scroll gesture.
-- **Bundled art is an example** — the Mutsumi fan art is not MIT-licensed; see below.
+- **Bundled art is an example** — the Blue Big Fat Fish fan art is not MIT-licensed; see below.
 
 ## Roadmap
 
@@ -243,7 +243,7 @@ Open an [issue](https://github.com/Lapis098/dsh-task-pet/issues) with ideas, or 
 ## License & credits
 
 - **Code**: MIT — see [LICENSE](LICENSE).
-- **Bundled pet pack (Wakaba Mutsumi)**: fan art, **not** covered by the MIT license. Source: [Petdex · mutsumi-2](https://petdex.dev/pets/mutsumi-2), author **桜 八.**. All rights remain with the original artist and the underlying character's rights holders. It is included only as an attributed, replaceable demo; it will be removed promptly on a rights-holder request. See [NOTICE.md](NOTICE.md).
+- **Bundled pet pack (Blue Big Fat Fish)**: DeepSeek fan-art personification, **not an official character**, **not** covered by the MIT license. Source: [Petdex · deepseek-2](https://petdex.dev/pets/deepseek-2), submitted by **dengqingnian**. All rights remain with the original artist and the relevant rights holders. It is included only as an attributed, replaceable demo; it will be removed promptly on a rights-holder request. See [NOTICE.md](NOTICE.md).
 - **Atlas convention**: Codex / Petdex 8×9 (and 8×11) desktop pet format.
 - **Thanks**: [ysyyhhh/dsh-pet](https://github.com/ysyyhhh/dsh-pet), [sereinmono/dsh-desktop-pet](https://github.com/sereinmono/dsh-desktop-pet), [NattoCB/dsh-plugin-petdex-market](https://github.com/NattoCB/dsh-plugin-petdex-market), [Petdex](https://petdex.dev/) and [Codex](https://github.com/openai/codex) desktop pet conventions. No code was copied; thanks for mapping the road.
 

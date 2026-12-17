@@ -31,7 +31,7 @@ jobs:
 
       - name: Check the landing page and assets
         run: |
-          node --check site/app.js
-          test -f site/index.html
-          test -f site/assets/sprite.png
-          test -f site/assets/demo.gif
+          node --check docs/app.js
+          test -f docs/index.html
+          test -f docs/assets/sprite.png
+          test -f docs/assets/demo.gif

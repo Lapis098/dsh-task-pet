@@ -1,12 +1,12 @@
 {
-  "id": "mutsumi",
-  "displayName": "若叶睦",
-  "description": "Wakaba Mutsumi fan-art pet pack for DSH Task Pet.",
+  "id": "deepseek",
+  "displayName": "蓝色大肥鱼",
+  "description": "一位蓝发、深海鲸鱼主题的可爱二次元女仆助手宠物，来自 DeepSeek 民间拟人二创（非官方）。",
   "sprite": "sprite.png",
-  "cellWidth": 156,
+  "cellWidth": 153,
   "cellHeight": 202,
   "columns": 8,
-  "rows": 9,
-  "author": "桜 八.",
-  "source": "https://petdex.dev/pets/mutsumi-2"
+  "rows": 11,
+  "author": "dengqingnian",
+  "source": "https://petdex.dev/pets/deepseek-2"
 }

@@ -105,11 +105,11 @@ write the state file from your own script, or add a listener next to
 
 ## 4. Keep it human-centred and macOS-first
 
-The project currently targets macOS only; Windows and Linux are not implemented. Contributions are
+The project is macOS-only; Windows and Linux are not planned. Contributions are
 most useful when they improve macOS behaviour: window/spaces/full-screen
 handling, focus and activation, trackpad/scroll feel, Retina rendering, native
-menus and accessibility. The state and pack contracts above stay portable if you want to add another platform in a fork.
+menus and accessibility. Keep the pet packs and state contracts clean so the desktop app stays easy to fork and remix on macOS.
 
 ## Licensing
 
-Code is MIT. Bundled Mutsumi fan art is separate — see [NOTICE.md](../NOTICE.md).
+Code is MIT. Bundled DeepSeek "Blue Big Fat Fish" fan art is separate — see [NOTICE.md](../NOTICE.md).

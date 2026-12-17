@@ -6,6 +6,7 @@ Requires Pillow and the macOS system fonts. Run from the repository root:
 """
 from __future__ import annotations
 
+import json
 import math
 from pathlib import Path
 
@@ -16,8 +17,9 @@ SPRITE = ROOT / "app" / "resources" / "pack" / "sprite.png"
 OUT = ROOT / "assets"
 OUT.mkdir(exist_ok=True)
 
-CELL_W, CELL_H = 156, 202
-COLS, ROWS = 8, 9
+PACK = json.loads((ROOT / "app" / "resources" / "pack" / "pet.json").read_text(encoding="utf-8"))
+CELL_W, CELL_H = int(PACK["cellWidth"]), int(PACK["cellHeight"])
+COLS, ROWS = int(PACK.get("columns", 8)), int(PACK.get("rows", 9))
 
 FONT_ZH = "/System/Library/Fonts/Hiragino Sans GB.ttc"
 FONT_EN = "/System/Library/Fonts/HelveticaNeue.ttc"

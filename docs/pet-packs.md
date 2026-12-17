@@ -14,13 +14,13 @@ Examples:
 
 ```sh
 # From Petdex
-python3 scripts/import-pet.py mutsumi-2
+python3 scripts/import-pet.py deepseek-2
 
 # From a Codex/Petdex pack folder
-python3 scripts/import-pet.py ~/.codex/pets/mutsumi-2
+python3 scripts/import-pet.py ~/.codex/pets/deepseek-2
 
 # From an exported zip
-python3 scripts/import-pet.py ~/Downloads/mutsumi-2.zip
+python3 scripts/import-pet.py ~/Downloads/deepseek-2.zip
 ```
 
 By default the pack is written to `~/.dsh/data/task-pet/pack/`, which takes
@@ -42,7 +42,7 @@ to write elsewhere.
   - `7` running / active
 - The importer takes the union of the alpha bounding boxes of those rows, adds
   2 px of margin, and crops every cell to the same rectangle. That is why the
-  bundled Mutsumi sheet uses 156×202 cells instead of 192×208: the transparent
+  bundled Blue Big Fat Fish sheet uses 153×202 cells instead of 192×208: the transparent
   padding is removed, which also keeps the mouse hit area tight.
 
 ## Normalized pack layout
@@ -57,16 +57,16 @@ to write elsewhere.
 
 ```json
 {
-  "id": "mutsumi",
-  "displayName": "若叶睦",
+  "id": "deepseek",
+  "displayName": "蓝色大肥鱼",
   "description": "…",
   "sprite": "sprite.png",
-  "cellWidth": 156,
+  "cellWidth": 153,
   "cellHeight": 202,
   "columns": 8,
-  "rows": 9,
-  "author": "桜 八.",
-  "source": "https://petdex.dev/pets/mutsumi-2"
+  "rows": 11,
+  "author": "dengqingnian",
+  "source": "https://petdex.dev/pets/deepseek-2"
 }
 ```
 
@@ -76,10 +76,12 @@ reads; you do not need to convert manually.
 
 ## Bundled demo pack
 
-The repository bundles the fan-made **Mutsumi** pack (Petdex slug `mutsumi-2`,
-author 桜 八.) so the plugin works immediately after install. It is **not** MIT
-licensed; see [NOTICE.md](../NOTICE.md). Replace it with `scripts/import-pet.py`
-if you want a different pet or need to redistribute under another license.
+The repository bundles the fan-made **蓝色大肥鱼** pack (Petdex slug
+`deepseek-2`, submitted by dengqingnian; a community DeepSeek personification,
+not an official character) so the plugin works immediately after install. It
+is **not** MIT licensed; see [NOTICE.md](../NOTICE.md). Replace it with
+`scripts/import-pet.py` if you want a different pet or need to redistribute
+under another license.
 
 ## Licensing your own pack
 
